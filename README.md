@@ -1,3 +1,12 @@
+## 下载
+
+两个下载源，任选其一：
+
+- **GitHub**：https://github.com/WhiteLonelyzx/PLF110-refresh/releases
+- **备用（自建）**：https://lonixbox.xyz/mods/root/plf110/
+
+> 两处内容一致；GitHub 打不开时走备用。
+
 # PLF110（一加 Ace 5 竞速版）刷新率改造 · 资料汇总
 
 > 设备：OnePlus Ace 5 竞速版 **PLF110**（MT6989 / 天玑9400e，6.77" 1080×2392 **120Hz 原生 OLED**）
