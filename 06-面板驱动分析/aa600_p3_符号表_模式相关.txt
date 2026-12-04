@@ -1,0 +1,30 @@
+﻿
+000000000003c120 D aod_high_mode
+000000000003c330 D aod_low_mode
+00000000000002c8 r disp_mode_120Hz
+0000000000000340 r disp_mode_30Hz
+00000000000001d8 r disp_mode_60Hz
+0000000000000250 r disp_mode_90Hz
+0000000000000004 T get_mode_by_id
+0000000000002800 t get_mode_enum
+0000000000000a98 t lcm_get_modes
+00000000000003b0 t lcm_panel_1p8_ldo_enable
+0000000000000008 b lcm_panel_1p8_ldo_regulator_init.regulator_1p8_inited
+00000000000017a8 t lcm_panel_poweroff
+0000000000001a38 t lcm_panel_poweron
+0000000000001b1c t lcm_panel_reset
+000000000000048c t lcm_panel_vmc_ldo_enable
+0000000000000018 b lcm_panel_vmc_ldo_regulator_init.regulator_vmc_inited
+0000000000048d80 d mode_id
+0000000000089ff8 d mtk_get_vdo_aod_param.mode_id_before_aod
+0000000000001340 t mtk_panel_ext_param_get
+0000000000001244 t mtk_panel_ext_param_set
+0000000000001238 t panel_ata_check
+0000000000001660 t panel_doze_disable
+0000000000001430 t panel_doze_enable
+000000000000122c t panel_ext_reset
+0000000000001118 t panel_set_aod_light_mode
+0000000000001be0 t panel_set_seed
+000000000000001c b temp_seed_mode
+
+

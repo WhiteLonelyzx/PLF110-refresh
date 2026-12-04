@@ -1,0 +1,8 @@
+version=version=7.5.17-Lonix
+params=diag dry_run fake_mode mode165 ofp_fix panel_flavors retime status vfp144 
+status=installed=1 captured=1 verified=1 imported=1 patched=0 boosted=1 rebuilt=1 modes=5 avail=5 slots=3 doze=0 rate=1394 dtbo=untouched captures=1 injections=2 enum_fixes=165918 param_fixes=4 panel=auto anchor=0xffffffea17329a98 verified=1 slots=3 dsi=ffffff8008dcb040 ext=ffffff8028377140 dev=ffffff8001dd1800 data_rate=1394 d_rate=0 hopping=1 active_fps=144 doze=0 link=1394 avail=5 stale=0 raw=5 dry_run=0 io_cmd=ok notify=8 retime=0 fps=120,90,60;
+mode165=144
+tier=4
+high=144 applied=144 state=ok
+pin_items=163
+defaultRateId=defaultRateId="1-1-2-4"

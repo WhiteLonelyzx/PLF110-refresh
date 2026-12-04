@@ -1,0 +1,15 @@
+PLF110 / PLK110 144Hz 四档 半成品版 v7.4.14 —— 发布清单
+
+1) 必刷：PLF110 刷新率四档-v7.4.14（含C.60+C.64双内核）.zip（111,022 B，MD5 fce59acb5ca38d8dafe587f99f9d2d8c）
+2) 设置页四档：PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk（12,751 B，未改）
+3) 出问题用：模块内自带 /sdcard/Download/PLF110-工具/（1-一键诊断 … 7-取VRR配置）
+4) 发帖正文：【发帖正文】酷安格式-v7.4.14（可直接复制）.txt
+5) 随附源码（GPL）：PLF110_144-源码与构建工具-v7.4.14.zip（190,147 B）
+
+本版新增：
+  · VRR 补丁（关掉厂商 TouchIdle：2.5 秒无触摸降频）—— 数据侧 /data/system/oplus_vrr_config.json，
+    touch_idle=false + version=20990101，先备份/先校验/卸载还原；开关：fight.sh vrr / vrr-off；
+  · 工具脚本新增 7-取VRR配置.sh；
+  · 内核 .ko 未改动。
+
+待办：在本机复测 VRR 补丁（部署 → fight.sh 看 touch_idle=已关闭 → 重启 → 2-动静对比.sh 静止也 144）。

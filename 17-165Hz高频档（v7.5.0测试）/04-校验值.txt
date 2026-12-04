@@ -1,0 +1,17 @@
+=== PLF110 v7.5.0（165Hz 测试档）校验值 ===
+
+PLF110 刷新率四档-v7.5.0（165Hz测试档，含C.60+C.64双内核）.zip
+  大小 124687 B
+  MD5    a5d6dee5c5deb1a285e22955e59c9703
+  SHA256 cf7fbd58f3ff10ce9ef8a478db39c2ea59749dcd275490d076703f33d3a4239a
+
+内含内核模块（两份都重新编译过，verify_ko.py 均 PASS）
+  ko/6.1.134-android14-11-o-gdc14497d02db/PLF110_144_Mode.ko  (C.60)
+    181600 B  MD5 54b4b3a6df84c91cbbdb46a9df75c95b
+  ko/6.1.157-android14-11-o-gc2dad16af736/PLF110_144_Mode.ko  (C.64)
+    181600 B  MD5 eed2c18bc52de100aea8e037ff63f3b9
+
+对比 v7.4.15 的 ko（旧）
+  C.60 181632 B  MD5 8ace1f2d45bff351b85f83078ea0ab61
+  C.64 181632 B  MD5 9f441afc9f6e03bddd91fddd921cb0be
+  .text 段落 25928 -> 25964 字节（新增 150/165 映射）

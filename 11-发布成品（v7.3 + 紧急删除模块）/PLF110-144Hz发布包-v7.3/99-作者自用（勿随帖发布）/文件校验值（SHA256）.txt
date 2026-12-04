@@ -1,0 +1,31 @@
+文件校验值（SHA256）
+生成日期：2026-09-25（v7.3 最终版）
+
+01-必装文件（刷这两个）\PLF110 刷新率四档-v7.3-合并模块（多固件自适应）.zip
+  大小 51369 字节（12 个条目）
+  SHA256 E9FC1182FC355709671E5812F82C0D5A6212151D31B707C7BC3DD7C3FB95B6B4
+
+01-必装文件（刷这两个）\PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk
+  大小 12751 字节
+  SHA256 7C7BCF1A0BF4FEE62E29FF7751A17D8B933E2B2AB8809579339C45C7A2CB6D51
+
+04-源码与许可（GPL 必须随附）\PLF110_144_源码与构建工具.zip
+  大小 76239 字节
+  SHA256 3DEE7DB8A742298CA6323DE8D79609F3847C1667667DD62BDDA435B49486FE2A
+
+zip 内内核模块（与手机已装版本逐字节一致）
+  ko/6.1.134-android14-11-o-gdc14497d02db/PLF110_144_Mode.ko
+  大小 179088 字节
+  MD5 D1D029B84B1560B0EA8B156351CD4383
+
+校验方法（Windows）： certutil -hashfile "文件名" SHA256
+校验方法（手机/终端）： sha256sum 文件名   或   md5sum 文件名
+
+
+05-旧版修复包（发给卡住的人）\PLF110-旧模块清理修复-v1.2.zip
+  大小 2558 字节（3 个条目：module.prop / post-fs-data.sh / service.sh）
+  SHA256 9b91ec82de97a2135d5a1df9277db7f873f635b5d697bb01b8894a647c384621
+
+05-旧版修复包（发给卡住的人）\PLF110-旧模块清理修复-v1.3.zip
+  大小 2813 字节（3 个条目）
+  SHA256 0a5b76e331823a105f82ba24bb7a8b66d0ea8cf7f91e399dd7866e1e1347c446

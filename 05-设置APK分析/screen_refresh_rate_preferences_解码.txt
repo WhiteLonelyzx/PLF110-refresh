@@ -1,0 +1,34 @@
+页面资源：res/xml/screen_refresh_rate_preferences.xml（原包 2528 字节，二进制 AXML，已解码）
+入口：res/xml/display_settings_oplus.xml 里的
+  <com.oplus.settings.widget.preference.SettingClickableIfDisabledJumpPreference
+      android:title=@0x7f14265c
+      android:key="screen_refresh_rate"                       ← 显示页那一行
+      android:fragment="com.oplus.settings.feature.display.ScreenRefreshRateFragment"
+      android:showNormalColor=true />
+
+解码后的页面结构（三行是静态写死的，这就是"改不了四档"的根本原因）：
+
+<PreferenceScreen android:title=@0x7f14265c android:key="key_screen_refresh_rate">
+  <com.oplus.settings.widget.preference.SettingsPreferenceCategory android:key="refresh_rate_animation_category">
+    <com.oplus.settings.feature.display.darkmode.ScreenRefreshRatePreference
+        android:selectable=false android:key="refresh_rate" />      ← 顶部那块刷新率动画预览
+  </...>
+  <com.oplus.settings.widget.preference.SettingsPreferenceCategory android:key="refresh_rate_category">
+    <com.oplus.settings.widget.preference.OplusMarkPreference
+        android:persistent=false android:title=@0x7f142662 android:key="refresh_rate_auto"   android:summary=@0x7f1405c8 android:order=10 />
+    <...OplusMarkPreference android:title=@0x7f142980 android:key="refresh_rate_simple" android:order=20 />
+    <...OplusMarkPreference android:title=@0x7f141451 android:key="refresh_rate_high"   android:order=30 />
+  </...>
+  <...SettingsPreferenceCategory android:key="screen_refresh_high_app">
+    <...SettingClickableIfDisabledJumpPreference android:key="screen_refresh_high_app"
+        android:fragment="com.oplus.settings.feature.display.refreshhigh.ScreenRefreshHighAppNewFragment"
+        android:activity="com.oplus.settings. OplusSubSetting" />    ← 自定义应用刷新率
+  </...>
+  <...SettingsBottomTipPreference android:selectable=false android:key="refresh_rate_footer_description" />
+</>
+
+读取这个布局的代码：
+  com.oplus.settings.feature.display.ScreenRefreshRateFragment#onCreate
+      addPreferencesFromResource(R.xml.screen_refresh_rate_preferences)
+      findPreference("refresh_rate_auto"/"refresh_rate_simple"/"refresh_rate_high")
+  （只认这三个 key；新增第 4 行必须同时改布局和这段代码 → 见分析结论.md）

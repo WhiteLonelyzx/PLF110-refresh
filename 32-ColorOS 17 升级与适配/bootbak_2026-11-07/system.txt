@@ -1,0 +1,8 @@
+display.id=PLF110_16.0.10.501(CN01)
+build.version.release=16
+build.fingerprint=OnePlus/PLF110/OP60F9L1:16/UKQ1.231108.001/V.3ecbf89-19a646b-19ebd94:user/release-keys
+kernel=6.1.157-android14-11-o-gc2dad16af736
+kernel.proc=Linux version 6.1.157-android14-11-o-gc2dad16af736 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Aug  6 13:42:17 UTC 2026
+slot=_b
+boot.reason=PowerKey
+date=Sat Nov  7 00:19:15 CST 2026

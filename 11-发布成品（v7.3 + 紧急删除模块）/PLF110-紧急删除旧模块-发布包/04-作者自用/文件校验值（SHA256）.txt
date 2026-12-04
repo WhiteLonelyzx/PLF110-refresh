@@ -1,0 +1,9 @@
+PLF110 旧模块清理修复包 v1.3 · 文件校验值
+
+01-模块（发给用户）\PLF110-旧模块清理修复-v1.3.zip
+  大小 2813 字节（3 个条目：module.prop / post-fs-data.sh / service.sh）
+  SHA256 0a5b76e331823a105f82ba24bb7a8b66d0ea8cf7f91e399dd7866e1e1347c446
+
+校验方法：
+  Windows： certutil -hashfile "PLF110-旧模块清理修复-v1.3.zip" SHA256
+  手机/终端： sha256sum PLF110-旧模块清理修复-v1.3.zip

@@ -1,0 +1,83 @@
+标题：一加 Ace 5 竞速版 144Hz 四档（半成品版 v7.4.9）—— 刷完模块 + 装 APK 就能用，厂商抢档已内置处理
+
+【适用机型】
+一加 Ace 5 竞速版 PLF110 / PLK110（MT6989 / 天玑9400e），ColorOS 16。
+需要 root（KernelSU / SukiSU Ultra）；设置页四档需要额外装 LSPosed 小模块。
+
+【先说清楚：这是半成品，别当成品用】
+① 内核部分（把 144 真正跑起来）在 PLF110（6.1.134 / C.60）与 PLK110（6.1.157 / C.64）上验证通过；
+② ColorOS 的刷新率策略会“抢档”把 144 拉回 120/60（表现就是闪一下）。本版已把主要的应对手段内置，
+   刷完模块 + 装 APK 就能用，不需要你再去跑什么脚本；但不同固件、不同应用仍可能有个别没覆盖到的情况；
+③ 设置页的“四档”显示需要另外装一个 LSPosed 模块；
+④ 不同屏批次/固件的 144 时序可能需要微调，模块里留了运行时旋钮。
+能接受再往下看，接受不了就别刷。
+
+【这版能做什么】
+· 向显示模式表注入 144Hz 档位（内核模块）；
+· 设置 → 显示与亮度 → 屏幕刷新率：60 / 90 / 120 / 144 四档（需 LSPosed 模块）；
+· 开机自动打好厂商配置补丁（让框架自己认 144、忽略“应用窗口的刷新率偏好”，治抢档）；
+· 三种切档方式：设置页 / 模块 WebUI / 终端 setrate.sh；
+· 只读模式：管理器里点模块的“执行”按钮即可切换（只识别、不写任何显示参数）；
+· 安全网：上次开机是异常重启（panic / watchdog / 硬复位）→ 自动停用自己，避免反复开不了机；
+· 卸载模块时自动还原它改过的东西（配置补丁 + 调光开关）；
+· 强制禁用 150 / 165（本面板实测花屏）。
+
+【安装步骤】
+1. 在 KernelSU / SukiSU 里刷 PLF110 刷新率四档-v7.4.9（含C.60+C.64双内核）.zip → 重启；
+   （就这一步重启，模块会自己在开机早期把厂商配置补丁打好，不用再跑任何脚本）
+2. 装 PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk → LSPosed 勾选 + 作用域勾【设置】→ 重启或强停一次“设置”；
+3. 设置 → 显示与亮度 → 屏幕刷新率，选 144；
+4. 验证：su -c 'cat /sys/module/plf110_144_mode/parameters/status'
+   看 verified=1、active_fps=144 两项即可（hopping=1 是模块的时序对齐标记）。
+
+【想关掉内置补丁 / 想还原】（一般用不到）
+· 看状态：su -c 'sh /data/adb/modules/plf110_refresh/fight.sh'
+· 关掉并还原：su -c 'sh /data/adb/modules/plf110_refresh/fight.sh vendor144-off' → 重启
+· 再打开：su -c 'sh /data/adb/modules/plf110_refresh/fight.sh vendor144' → 重启
+· 直接卸载模块也会自动还原（模块里的 uninstall.sh 负责）。
+
+【已知问题（遇到别慌，按对应办法处理）】
+1) 仍然偶发闪 / 被抢档：说明还有别的东西在拉档位。
+   a. 先按上面的办法确认内置补丁是“已生效”（fight.sh 会打印）；
+   b. 还有某个应用在抢：把包名发我，我把它加进 144 名单里处理；
+   c. 也可以直接关掉厂商动态切换：
+      su -c 'sh /data/adb/modules/plf110_refresh/fight.sh nothread'（然后重启）
+
+2) 亮度相关的闪：部分固件“单脉冲 / 类 DC 调光”与 144 互斥（厂商自己的特性名就叫
+   single_pulse_refreshrate_144_not_support）。让模块在选 144 时自动关掉它：
+      su -c 'sh /data/adb/modules/plf110_refresh/fight.sh nosp'（然后重启，选别的档位会自动还原）
+
+3) 144 下画面轻微抖动：屏批次时序差异，用运行时旋钮调（54 是默认值，44/48/64/90 可试）：
+      su -c 'echo 48 > /sys/module/plf110_144_mode/parameters/vfp144'
+   然后重新选一次 144（sh setrate.sh 4）让它生效；重启自动回到 54。
+
+4) 内核必须匹配：包里只有 C.60（6.1.134）与 C.64（6.1.157）两份 .ko。
+   其它内核版本需要提供 boot.img 才能编（内核强制校验符号 CRC，不匹配会拒绝加载）。
+
+5) 极小概率开不了机：长按电源键约 10 秒强制重启即可，下次开机会自动停用模块。
+
+6) 设置页没有四档：检查 ①APK 是否安装 ②LSPosed 里是否勾选 ③作用域是否勾了【设置】，
+   然后重启或强停一次设置。
+
+【反馈问题请带上这几样（否则很难定位）】
+· cat /sys/module/plf110_144_mode/parameters/status 的输出；
+· tail -n 20 /data/adb/plf110_refresh/sync.log 与 tail -n 20 /data/adb/plf110_refresh/autoload.log；
+· 闪的时候：logcat -d -s RefreshRate | tail -n 60；
+· 机型 / 固件版本 / 内核版本（uname -r）；
+· 附带的三个诊断脚本（崩溃诊断 / 频闪诊断 / 高亮度诊断）随便跑一个，把生成的 txt 发我最快。
+
+【说明与致谢】
+· 内核模块基于酷安 @可怜不可怜yya 的 GPL-2.0 源码改造，遵循 GPL-2.0，请勿倒卖；
+· 模块只改运行时的显示参数与一个框架配置文件（/data/system/refresh_rate_config.xml），不写任何分区；
+  卸载模块会自动还原，停用即完全恢复；
+· 半成品，出问题请带日志反馈，别直接差评；“厂商抢档”这一条我会继续修；
+· 刷机有风险，请自行备份，刷坏自负。
+
+【v7.4.9 更新】
+· 内置 vendor144 配置补丁：开机自动打好（defaultMaxRate=144、extremeHighEnable=true、
+  highBrightnessRateId=4、disableViewOverrideDefault=true、18 个常用应用的 144 名单），
+  刷完模块 + 装 APK 即可用，不再需要单独跑脚本；
+· 开关：sh fight.sh vendor144 / vendor144-off（关的同时会还原配置）；
+· 卸载模块时自动还原补丁与调光开关（新增 uninstall.sh）；
+· 只读模式 / 安全模式 / 上次异常重启时，补丁一律不会打；
+· 幂等：重复开机不会重复插入名单，配置被 OTA 换掉时会自动重打。

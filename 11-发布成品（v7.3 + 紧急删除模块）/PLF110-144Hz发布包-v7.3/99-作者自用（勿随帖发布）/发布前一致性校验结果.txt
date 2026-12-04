@@ -1,0 +1,83 @@
+发布前一致性校验结果（v7.3 最终版，2026-09-25）
+========================================================
+
+一、三方哈希比对
+  发布源目录 C:\pt\merged\plf110_refresh
+  手机已装   /data/adb/modules/plf110_refresh（拉取快照比对）
+  发布 zip   PLF110 刷新率四档-v7.3-合并模块（多固件自适应）.zip
+
+  手机 ⇄ 发布源：12 个文件全部一致（不一致条目 0）
+  zip  ⇄ 发布源：12 个文件全部一致
+  文件清单（值为 MD5 前 8 位）：
+    action.sh                                                1a6e8e27
+    collect_info.sh                                          658e5ec1
+    collect_kernel_info.sh                                   f47e3f08
+    ko/README.txt                                            75e89386
+    ko/6.1.134-android14-11-o-gdc14497d02db/PLF110_144_Mode.ko  d1d029b8
+    module.prop                                              bec680e2
+    panel_adapt.sh                                           29eb918e
+    post-fs-data.sh                                          b31abd28
+    resolve_ko.sh                                            1228ee19
+    service.sh                                               d1969424
+    setrate.sh                                               4c54dfeb
+    webroot/index.html                                       06e3c72c
+
+二、校对中发现并清理的历史残留（仅手机侧，发布包中没有）
+  · 模块目录顶层 6.1.134-android14-11-o-gdc14497d02db/PLF110_144_Mode.ko（旧推送残留）
+  · 模块目录根 README.txt（与 ko/README.txt 重复）
+  · 模块目录 verify_mod.sh / tc.sh（本次校验脚本，用后已删）
+  · 状态目录若干测试脚本（t5/t6/v/accept/stage/d6/tc2.sh，用后已删）
+
+三、模块内容检查
+  · 8 个 shell 脚本：设备端 sh -n 全部通过（Android mksh 语法）
+  · 全部文件为 LF 行尾（Android 脚本必须 LF，无 CRLF）
+  · 无开发路径残留（/data/local/tmp、C:\、测试用 ko 名）
+  · module.prop：id=plf110_refresh / version=7.3-Lonix / versionCode=73 / 作者与说明完整
+  · 内核模块：verify_ko.py → missing CRC entries: 0、KCFI 16/16 handlers、RESULT: PASS
+  · 符号导入表仍为 35 条：本轮新增功能（自动适配/自愈/采集脚本）未引入任何新的内核符号导入
+
+四、运行时功能校验（手机实测）
+  · 开机自动适配：adapt.log 推导出 3 组候选并写入缓存，开机即 verified=1
+  · status：verified=1  panel=auto  active_fps=144  hopping=1  link=1394  injections=2  avail=5
+  · panel_flavors：3 754,2040,940,b70 7ac,1d68,998,bc8 7fc,290,1274,142c
+  · 四档位实测：索引 2→60Hz(link 1162) / 1→90Hz(1162) / 3→120Hz(1162) / 4→144Hz(1394) 全部正确
+  · 错误候选测试：写入错误候选后模块保持只读（verified=0，无任何显示写入）
+  · 安全网：验证期间两次内核 panic 均由 post-fs-data 自动建 disable 拒载，设备始终可用
+
+五、collect_kernel_info.sh 实跑验证（v7.3 新增，给"换内核"的用户用）
+  · 一条命令产出 /sdcard/PLF110-新内核适配材料/：
+    kallsyms.txt 22.8 MB / 475,614 行，前 100 行 0 地址计数 0（地址屏蔽已临时解除）
+    kernel.config.gz 55,644 字节；PLF110-诊断信息.txt；adapt.log；分区名列表.txt
+  · 结束后 kptr_restrict 已自动还原为 2（不留安全副作用）
+  · boot.img 导出提示已给出（分区名 boot_a）；也可用官方固件包里的 boot.img
+
+六、已知边界（已写入 02-说明文档）
+  · 跨内核版本（不同 KMI）必须用目标内核的符号 CRC 重新编译 .ko：
+    内核在加载前校验 __versions；本机 # CONFIG_MODULE_FORCE_LOAD is not set，
+    无 __versions 的模块会直接报 Exec format error，insmod -f 同样无效。
+  · 符号 CRC 只能从内核镜像（boot.img）取；kallsyms 仅提供地址，两者必须配对。
+  · 自动适配依赖内核 CONFIG_KALLSYMS_ALL=y（本机已开启）；未开启时退回内建 p_3/p_7 偏移表。
+
+
+七、旧模块清理修复包 v1.3 真机验证（2026-09-25 晚，本机 PLF110 / SukiSU Ultra）
+
+  测试方法：把两个有缺陷的旧包按原样装回 /data/adb/modules，再刷修复包、重启，逐项核对。
+
+  1) 复现实验（管理器闪退）
+     · 装回 plf110_144（v1.4-c60）与 plf110_144_unlock 后重启，本机 SukiSU Ultra 管理器【未复现】闪退。
+     · 结论：该闪退与具体管理器版本/实现有关，不是所有管理器都会中招；
+             两个旧包的 module.prop 确实是 BOM + CRLF（逐字节核对，md5 与本地一致）。
+  2) 正向路径（该删的删）
+     · 重启后报告：识别到 /data/adb/modules/plf110_144 与 plf110_144_unlock，均「已删除」；
+     · 修复包自身按预期自删（remove 标记 + 延迟 rm 双保险）；
+     · 同机另外 14 个模块（LSPosed / Zygisk Next / PlayIntegrityFix 等）列表与内容未变。
+  3) 安全路径（不该删的不删）
+     · 把原作者那版（id 同为 plf110_144，内容为「为一加Ace5r强开144刷新率」）装入同一位置，
+       手动执行修复包的 post-fs-data.sh：被正确【跳过】，报告写明
+       「目录名相同，但 module.prop 里没有本项目特征…未删除」，目录完好保留。
+  4) 还原
+     · 用测试前的备份还原 v7.3：module.prop / post-fs-data.sh / service.sh / panel_adapt.sh
+       四个文件 md5 与备份完全一致；重启后 status 已回到 verified=1。
+
+  未验证项：真机上未复现「管理器闪退」，因此"修复包能救回闪退的管理器"这一点，
+            仍需遇到该问题的用户实测确认（修复包本身行为已在本机双向验证）。

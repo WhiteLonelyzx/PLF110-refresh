@@ -1,0 +1,46 @@
+════════════════════════════════════════════════
+  可直接整段复制发给他（第二次补发请求）
+════════════════════════════════════════════════
+
+又麻烦你了 🙏 上一条命令捞到了 6000 多个 __crc_ 符号，但全是"模块自己带的"，
+内核自带的那批（__ksymtab_ 和区段边界符号）没在里面 —— 我需要的是后者。
+
+再跑这一条就行，输出还是一两 MB 的文本：
+
+su
+echo 0 > /proc/sys/kernel/kptr_restrict
+grep -E " (linux_banner|__crc_|__ksymtab_|__start___ksymtab|__stop___ksymtab|__start___kcrctab|__stop___kcrctab)" /proc/kallsyms > /sdcard/plf110-crc2.txt
+echo 2 > /proc/sys/kernel/kptr_restrict
+exit
+
+然后把 /sdcard/plf110-crc2.txt 发我。
+
+（如果输出里没有以 __ksymtab_ 开头的行，也直接发我，我再换别的思路。）
+另外上一条问的设置页那件事也顺便回我一下：设置→显示与亮度→屏幕刷新率，现在还是三行吗？
+
+════════════════════════════════════════════════
+  为什么（给你自己看，不用发）
+════════════════════════════════════════════════
+
+内核加载模块时会逐个校验"模块导入的符号 CRC"。用户态想拿到这张 CRC 表，
+只有一个稳的路子（当年 C.60 就是这么做的）：
+
+  1) 从 /proc/kallsyms 取到 __start___ksymtab / __stop___ksymtab、
+     __start___kcrctab / __stop___kcrctab 这四个区段边界（绝对符号，值是地址）；
+  2) 再取每个导出符号的 __ksymtab_<符号名> 地址；
+  3) 索引 = (__ksymtab_<名> - __start___ksymtab) / 12，
+     于是 CRC = 从 __start___kcrctab + 索引*4 处读 4 字节（在我的 Image 里读）。
+
+  → 关键点：需要的是 __ksymtab_ 系列（每个导出符号一个），不是 __crc_ 系列。
+    新版内核里内核自身的 __crc_* 符号根本不进 kallsyms，只有模块自带的才会出现，
+    所以他第一次捞到的全是模块的。
+
+  → 拿到后我用 delta（= addr(linux_banner) - Image 内 "Linux version" 偏移）把地址换算成文件偏移，
+    从 boot.img 解出来的 Image 里把这 35 条读出来，之后就是纯自动化：
+
+       patch_versions.py  →  build_module.py --vermagic "6.1.157-android14-11-o-gc2dad16af736"
+       →  verify_ko.py  →  打包（含 C.60 与 C.64 两份 ko 的模块 zip）
+
+  → 万一 __ksymtab_ 也不在 kallsyms 里，退路是：请他跑一次
+     sh /data/adb/modules/plf110_refresh/collect_kernel_info.sh 把完整 kallsyms（23 MB）发来，
+     我用"符号名顺序 + 镜像 offsets 表"的办法还原地址（extract_crc_v3.py 已写好，待数据）。

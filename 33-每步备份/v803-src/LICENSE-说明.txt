@@ -1,0 +1,1 @@
+GPL-2.0-only；构建：python tools/build_module.py --clang <clang> --lld <ld.lld> --vermagic <uname -r>

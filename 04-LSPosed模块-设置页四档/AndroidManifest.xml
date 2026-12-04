@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.plf110.refresh"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+    <application android:label="PLF110 刷新率四档" android:hasCode="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="把 设置 &gt; 显示与亮度 &gt; 屏幕刷新率 的选项替换为 60Hz/90Hz/120Hz/144Hz 四个档位" />
+        <meta-data android:name="xposedminversion" android:value="82" />
+    </application>
+</manifest>

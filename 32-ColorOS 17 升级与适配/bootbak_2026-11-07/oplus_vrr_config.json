@@ -1,0 +1,240 @@
+[
+    {
+        "filter_name": "oplus_adfr_config"
+    },
+    {
+        "version": 20990101
+    },
+    {
+        "sub_version": "20250827"
+    },
+    {
+        "feature_hybrid_acc" : true
+    },
+    {
+        "touch_idle": false,
+        "hw_enable": true,
+        "mvt_enable": true,
+        "sw_enable": true,
+        "sw_whitelist_3rd": {
+            "com.ss.android.ugc.aweme": [30],
+            "com.ss.android.ugc.aweme.lite":[30],
+            "com.ss.android.ugc.live":[30],
+            "com.smile.gifmaker": [30],
+            "com.kuaishou.nebula":[30],
+            "com.tencent.wemeet.app":[30]
+        },
+        "adfr_enable": false,
+        "timeout": 2500,
+        "content_threshold":10,
+        "content_gap_ms":800,
+        "content_gap_loop_percent":25,
+        "ignore_emitevent": true,
+        "hw_nit_limit": 110,
+        "hw_nit_limit_pwm": 110,
+        "histogram_enable": true,
+        "hist_data_enable": false,
+        "hist_sampler_interval": 2000,
+        "hw_nit_lower_limit": [30,50,90],
+        "hist_low_gray_ratio": [0.50,0.60,0.70],
+        "hist_max_gray_ratio": [0.15,0.25,0.25],
+        "hist_calc_low_bit": [0,0,0],
+        "hist_calc_high_bit": [6,6,6],
+        "activity_blacklist": [
+            "com.tencent.mm.framework.app.UIPageFragmentActivity",
+            "com.alipay.mobile.onsitepay.merge.OnsitepayActivity"
+        ],
+        "blacklist": [
+            "com.android.settings",
+            "com.android.mms",
+            "com.oplus.engineermode",
+            "com.antutu.ABenchMark",
+            "com.antutu.benchmark.full",
+            "com.ludashi.benchmark2",
+            "com.ludashi.benchmark",
+            "com.coloros.video",
+            "com.tencent.tvoem",
+            "com.tencent.tmgp.speedmobile",
+            "com.tencent.af",
+            "com.netease.blqx.nearme.gamecenter",
+            "com.netease.lztg.nearme.gamecenter",
+            "com.pwrd.xxajh.nearme.gamecenter",
+            "com.netease.blqx",
+            "com.netease.lztg",
+            "com.tencent.ig",
+            "com.tencent.lolm",
+            "com.ChillyRoom.DungeonShooter",
+            "com.ChillyRoom.nearme.gamecenter",
+            "com.tencent.tmgp.yqqskp",
+            "com.riotgames.league.wildrift",
+            "com.riotgames.internal.wildrift.trunk",
+            "com.riotgames.internal.wildrift.test",
+            "com.riotgames.league.wildriftvn",
+            "com.riotgames.league.wildrifttw",
+            "com.tencent.tmgp.sgame",
+            "com.tencent.tmgp.cf",
+            "com.tencent.tmgp.pubgmhd",
+            "com.pubg.krmobile",
+            "com.vng.pubgmobile",
+            "com.pubg.imobile",
+            "com.rekoo.pubgm",
+            "com.tencent.tmgp.projectg",
+            "com.tencent.igce",
+            "com.tencent.iglite",
+            "com.tencent.tmgp.sgamece",
+            "com.tencent.KiHan",
+            "com.tencent.tmgp.KiHan",
+            "com.netease.yokaikoya",
+            "com.miHoYo.enterprise.NGHSoD",
+            "com.miHoYo.bh3.nearme.gamecenter",
+            "com.miHoYo.Yuanshen",
+            "com.miHoYo.ys.bilibili",
+            "com.tencent.tmgp.eyou.ygwu",
+            "com.netease.yokaikoya.nearme.gamecenter",
+            "com.tencent.YiRen",
+            "com.netease.wptqz",
+            "com.bilibili.fatego",
+            "com.netease.jddsaef",
+            "com.netease.jddsaef.nearme.gamecenter",
+            "com.tencent.tmgp.jddsaef",
+            "com.tencent.tmgp.yongyong.lztg",
+            "com.tencent.tmgp.eyou.blqx",
+            "com.pwrd.xxajh.laohu",
+            "com.tencent.tmgp.xxajh",
+            "com.tencent.tmgp.eyou.blqx",
+            "com.netease.moba.nearme.gamecenter",
+            "com.tencent.tmgp.kaopu.jzpaj",
+            "com.tencent.tmgp.kaopu.jzpaj",
+            "com.pwrd.xsmdl.laohu",
+            "com.xsmdl.nearme.gamecenter",
+            "com.tencent.tmgp.xsmdl",
+            "com.youzu.bs",
+            "com.youzu.bs.nearme.gamecenter",
+            "com.yingxiong.dftk.nearme.gamecenter",
+            "com.yunbu.rehtona.nearme.gamecenter",
+            "com.denachina.g13002010.denacn",
+            "com.denachina.g13002010.nearme.gamecenter",
+            "com.volvapps.ef5.x.nearme.gamecenter",
+            "com.tencent.tmgp.ef5",
+            "com.tencent.tmgp.hqxy",
+            "com.netease.x19",
+            "com.tencent.tmgp.wdsj666",
+            "com.netease.mc.nearme.gamecenter",
+            "com.palmpi.hcollege.nearme.gamecenter",
+            "com.palmpi.hcollege.feiyu",
+            "com.tencent.tmgp.supercell.brawlstars",
+            "com.ztgame.bob",
+            "com.ztgame.bob.op.nearme.gamecenter",
+            "com.netease.hyxd.nearme.gamecenter",
+            "com.netease.dwrg.nearme.gamecenter",
+            "com.tencent.qqsports",
+            "com.netflix.mediaclient",
+            "com.android.packageinstaller",
+            "com.oplus.appdetail",
+            "com.bairimeng.dmmdzz",
+            "com.bairimeng.dmmdzz.nearme.gamecenter",
+            "com.tencent.tmgp.bairimeng.dmmdzz",
+            "com.tencent.tmgp.WePop",
+            "com.tencent.mf.uam",
+            "com.netease.g67.nearme.gamecenter",
+            "com.minitech.miniworld.nearme.gamecenter",
+            "com.bilibili.hunter3.nearme.gamecenter",
+            "com.netease.aceracer.nearme.gamecenter",
+            "com.tencent.tmgp.gnyx",
+            "com.supercell.brawlstars",
+            "com.tencent.qqspmi",
+            "com.tencent.tmgp.cod",
+            "com.garena.game.codm",
+            "com.activision.callofduty.shooter",
+            "com.wepie.snake.nearme.gamecenter",
+            "com.netease.harrypotter.nearme.gamecenter",
+            "com.netease.sky.nearme.gamecenter",
+            "com.tencent.tmgp.wuxia",
+            "com.wuba.zhuanzhuan",
+            "com.tencent.apps.valorant",
+            "com.tencent.tmgp.dfm",
+            "com.netease.yhtj",
+            "com.netease.yhtj.nearme.gamecenter",
+            "com.futuremark.pcmark.android.benchmark"
+        ],
+        "sw_negligible_overlay": [
+            "StatusBar",
+            "NavigationBar",
+            "ScreenDecorOverlay",
+            "OplusOSEdge",
+            "Sprite",
+            "AssistOverlay",
+            "RefreshRateOverlay",
+            "Letterbox -",
+            "GameFloatBarView",
+            "game-sdk-buoy",
+            "GamesFloatBar",
+            "autotest",
+            "OplusPrivacyIconTop",
+            "GameSpaceFloat",
+            "AndroidSysAppPromoniter",
+            "ColorOSEdgePanel",
+            "DecorNavBarBg",
+            "WatermarkSurface",
+            "oplus_accessibilityassistant_window"
+        ]
+    },
+    {
+        "cvt": true
+    },
+    {
+        "frtc": true
+    },
+    {
+        "mvt": true,
+        "mvt_debug_enable": true
+    },
+    {
+        "refreshrate_director": true
+    },
+    {
+        "touch_frame_change": true,
+        "strategy": 1,
+        "frtc_capability": 0,
+        "whitelist": [
+        ],
+        "blacklist": [
+            "com.android.systemui"
+        ],
+        "min_framerate_map": {
+        }
+    },
+    {
+        "record_reduce_rate_config": {
+            "wifi:": 2,
+            "virtual:com.coloros.sharescreen": 2,
+            "virtual:com.oplus.screenrecorder": 3
+        }
+    },
+    {
+        "limit_fps_when_app_exit": true,
+        "blacklist": [
+            "com.heytap.speechassist",
+            "com.oplus.camera"
+        ]
+    },
+    {
+        "oplus_test":true,
+        "blacklist": [
+            "com.android.cts.graphics.displaymode",
+            "android.display.cts",
+            "com.android.cts.verifier.tv.display",
+            "android.gameframerate.cts",
+            "android.graphics.cts",
+            "android.view.cts",
+            "android.view.surfacecontrol.cts"
+        ]
+    },
+    {
+        "big_data": true,
+        "re_cache_miss": true,
+        "collect_re_shader_param": false,
+        "re_shader_allowlist": [
+        ]
+    }
+]

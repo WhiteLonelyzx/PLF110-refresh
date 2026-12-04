@@ -1,0 +1,16 @@
+=== 校验值（审计修复版，2026-10-01）===
+
+模块（KernelSU）
+  PLF110 刷新率六档-v7.5.11（审计修复）.zip
+  137072 B   MD5 a006c20415691bae2ed35e5778a36ccb
+  version=7.5.11-Lonix / versionCode=101 / 38 个文件
+
+APK（LSPosed，包名 com.plf110.refresh）
+  PLF110-设置页刷新率扩展-v2.0.apk
+  20943 B    MD5 f4cc0a031010b5ca278004f8e548dec0
+  versionCode 8 / versionName 2.0
+
+真机验证（PLK110 / 16.0.7.200 / 6.1.134）
+  真机 mksh sh -n：模块 30/30 通过、工具 18/18 通过
+  意图 150 -> mode165=150 / active_fps=150 / link=1452 / state=ok
+  意图 144 -> 自动回退 active_fps=144 / link=1394

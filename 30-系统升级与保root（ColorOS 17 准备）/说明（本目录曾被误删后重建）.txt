@@ -1,0 +1,4 @@
+本目录在 2026-10-01 晚被发现整体丢失（D 盘与 E 盘都不存在了），原因未定位。
+现已重建：两份文档按原内容重写（并在 01-文档 里留了一份备份）。
+同批丢失的还有：bootbak/（init_boot_b.img 8MB、boot_b.img 64MB、version_info.txt）与保 root 执行日志。
+补救：手机连上后重新 dump 两个槽位即可（手机上的 /data/adb/ksu/ksu_backup_* 也留着原厂镜像，不会真正丢失）。

@@ -1,0 +1,13 @@
+const { DatabaseSync } = require('node:sqlite');
+const db = new DatabaseSync('C:/pt/lsp_mod.db');
+db.exec("PRAGMA foreign_keys = ON");
+const mod = 'com.plf110.refresh';
+const ins1 = db.prepare("INSERT OR REPLACE INTO modules_state (module_pkg_name, user_id, enabled, scope_request_blocked) VALUES (?, 0, 1, 0)");
+ins1.run(mod);
+const ins2 = db.prepare("INSERT OR REPLACE INTO scope (module_pkg_name, app_pkg_name, user_id) VALUES (?, ?, 0)");
+ins2.run(mod, 'com.android.settings');
+console.log('modules_state:', JSON.stringify(db.prepare('SELECT * FROM modules_state').all()));
+console.log('scope:', JSON.stringify(db.prepare('SELECT * FROM scope').all()));
+db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+db.close();
+console.log('done');

@@ -1,0 +1,12 @@
+PLF110 刷新率模块 v8.0.1
+
+SPDX-License-Identifier: GPL-2.0-only
+
+本内核模块（PLF110_144_Mode.ko）及源码以 GPL-2.0-only 发布，随附完整源码与构建脚本。
+GPL-2.0 全文：https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+构建（无内核源码树、独立 ko 构建）：
+  python tools/build_module.py --clang <clang> --lld <ld.lld> --vermagic <uname -r>
+  python tools/verify_ko.py out/PLF110_144_Mode.ko
+
+注意事项：面板结构体偏移、KCFI 类型哈希、符号 CRC 均与目标内核强绑定，换 ROM/内核必须重新核对。

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PLF110 刷新率</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 20px 16px 32px;
+    background: #0f1115; color: #e8eaed;
+    font: 16px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  h1 { font-size: 20px; margin: 4px 0 2px; font-weight: 600; }
+  .sub { color: #9aa0a6; font-size: 13px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    appearance: none; border: 1px solid #2a2f3a; border-radius: 14px;
+    background: #1a1e26; color: #e8eaed; padding: 18px 10px;
+    font-size: 17px; font-weight: 600; width: 100%;
+  }
+  button.wide { grid-column: 1 / -1; }
+  button:active { background: #232936; transform: scale(0.985); }
+  button.hi { border-color: #3b6ea5; background: #16283c; }
+  .hz { display: block; font-size: 12px; font-weight: 400; color: #9aa0a6; margin-top: 4px; }
+  .card { margin-top: 18px; padding: 14px; border-radius: 14px; background: #141821; border: 1px solid #222834; }
+  .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
+  .row span:first-child { color: #9aa0a6; }
+  #msg { margin-top: 14px; font-size: 13px; color: #8ab4f8; white-space: pre-wrap; word-break: break-all; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<h1>屏幕刷新率</h1>
+<div class="sub">PLF110 · 直接切换面板档位（与系统设置里的选项同步）</div>
+
+<div class="grid">
+  <button class="wide" data-idx="0">智能切换<span class="hz">auto → 120Hz</span></button>
+  <button data-idx="2">60 Hz<span class="hz">省电</span></button>
+  <button data-idx="1">90 Hz<span class="hz">均衡</span></button>
+  <button data-idx="3">120 Hz<span class="hz">原生最高</span></button>
+  <button class="hi" data-idx="4">144 Hz<span class="hz">超频</span></button>
+</div>
+
+<div class="card">
+  <div class="row"><span>系统设置值</span><span id="v-set">-</span></div>
+  <div class="row"><span>面板实际</span><span id="v-fps">-</span></div>
+  <div class="row"><span>DSI 速率</span><span id="v-rate">-</span></div>
+</div>
+
+<div id="msg"></div>
+
+<script>
+const SH = "/data/adb/modules/plf110_144_unlock/setrate.sh";
+const STATUS = "/sys/module/plf110_144_mode/parameters/status";
+
+function exec(cmd) {
+  return new Promise((resolve) => {
+    try {
+      if (window.ksu && typeof ksu.exec === "function") {
+        // KernelSU Next WebUI: ksu.exec(cmd, callback) / Promise
+        try {
+          const r = ksu.exec(cmd, (code, out) => resolve(out == null ? "" : String(out)));
+          if (r && typeof r.then === "function") r.then(v => resolve(v == null ? "" : String(v))).catch(() => {});
+        } catch (e) {
+          try { ksu.exec(cmd).then(v => resolve(String(v))).catch(() => resolve("")); } catch (e2) { resolve(""); }
+        }
+      } else { resolve(""); }
+    } catch (e) { resolve(""); }
+  });
+}
+
+function toast(m) { try { if (window.ksu && ksu.toast) ksu.toast(m); } catch (e) {} }
+
+function msg(t) { document.getElementById("msg").textContent = t; }
+
+async function refresh() {
+  const out = await exec("cat " + STATUS);
+  const fps = /active_fps=(-?\d+)/.exec(out);
+  const rate = /(?<!active_)data_rate=(\d+)/.exec(out) || /data_rate=(\d+)/.exec(out);
+  const set = await exec("settings get secure oplus_customize_screen_refresh_rate");
+  document.getElementById("v-fps").textContent = fps ? fps[1] + " fps" : (out ? "读取失败" : "需要 WebUI 权限");
+  document.getElementById("v-rate").textContent = rate ? rate[1] + " Mbps/lane" : "-";
+  const names = { "0": "智能切换", "1": "90 Hz", "2": "60 Hz", "3": "120 Hz", "4": "144 Hz" };
+  const s = (set || "").trim();
+  document.getElementById("v-set").textContent = (names[s] || s || "-");
+}
+
+document.querySelectorAll("button[data-idx]").forEach(b => {
+  b.addEventListener("click", async () => {
+    const idx = b.dataset.idx;
+    msg("切换中…");
+    const out = await exec("sh " + SH + " " + idx);
+    msg(out ? out.trim() : "已切换（若提示无权限，请在管理器里给本模块开启 WebUI）");
+    toast("刷新率 -> " + b.textContent.split("\n")[0]);
+    setTimeout(refresh, 600);
+  });
+});
+
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

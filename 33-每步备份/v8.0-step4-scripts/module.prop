@@ -1,0 +1,6 @@
+id=plf110_refresh
+name=PLF110 144Hz 刷新率模块
+version=8.0.3
+versionCode=803
+author=Lonix（酷安）
+description=一加 Ace 5 竞速版（PLF110/PLK110）ColorOS 运行时刷新率模块。自动识别内核：新内核（6.1.157-ga05）加载 8.0.3 的 ko 走新方案（144+145）；老内核（6.1.134 / 6.1.157-c2dad）自动加载包内 v7.6.1 的 ko 走老方案（144）。150/160/165 已移除。

@@ -1,0 +1,44 @@
+PLF110 / PLK110  144Hz 四档  ——  酷安发布包  v7.4.13（半成品）
+
+这一版就是“一个包搞定”：刷完重启即可用，用户在 MT管理器 里点两下就能跑诊断/开关（不用打命令）。
+  · 钉档默认开启（包里带 pin 标记）：开机按档位钉住 MT管理器 + 系统窗口（控制中心/桌面/设置）；
+  · 诊断工具随包自带：首次开机自动铺到 /sdcard/Download/PLF110-工具/（6 个脚本，长按执行）；
+  · 内核 .ko 未改动（与 v7.4.9 起完全一致）。
+
+【一、发帖时怎么用】
+  正文：02-帖子素材（直接复制）\【发帖正文】酷安格式-v7.4.13（可直接复制）.txt
+  附件顺序：
+    1. 01-必装文件（刷这两个）\PLF110 刷新率四档-v7.4.13-合并模块（含C.60+C.64双内核）.zip
+    2. 01-必装文件（刷这两个）\PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk
+    3. 03-问题诊断（发给反馈的人）\ 三个 .sh（模块里已自带更全的工具，这三个可选）
+    4. 04-源码与许可（GPL 必须随附）\PLF110_144-源码与构建工具-v7.4.13.zip
+
+【二、正文里必须保留的三样】半成品声明 / 安全话术（不写分区、卸载自动还原）/ GPL-2.0 署名。
+【三、不要发出去】Settings.apk、固件镜像、原作者原始包、面板 .ko；05-作者自用\ 整个文件夹。
+
+【四、发之前 30 秒自检】
+  · 模块 zip    108,306 字节   MD5 9c271870fb07deac05540b075a4cc8cb
+  · LSPosed apk  12,751 字节   MD5 b83b718fce0558bda46d9f6dbf24b90f（未改）
+  · 源码 zip    187,412 字节   MD5 3738954f95386b47fdc8f1169f117b87
+  · 全文见 05-作者自用（勿随帖发布）\文件校验值（MD5+SHA256）.txt
+
+【五、模块里都带了什么（25 个条目）】
+  ko/（C.60 + C.64 两份）、resolve_ko.sh、post-fs-data.sh、service.sh、panel_adapt.sh、setrate.sh、action.sh、
+  vendor144.sh（配置补丁 + 钉档 + 档位对齐）、fight.sh（开关）、locate.sh（抢档定位）、pin_list.txt、pin（默认开启标记）、
+  diagnose.sh / motion_test.sh / pin_on.sh / pin_off.sh / game_fps_check.sh（开机铺到 /sdcard/Download/PLF110-工具/）、
+  uninstall.sh（卸载自动还原）、props.override、webroot/index.html、collect_info.sh、collect_kernel_info.sh。
+
+【六、真机验证记录】
+  · 机主 A（本机 PLF110 / C.60 / 6.1.134）：7.4.11 起 12 脚本 sh -n 通过；框架日志
+    onRefreshRateSettingChange 4,mCurrentDefaultRateId=4；四档实测 60/90/120/144 稳定；min_refresh_rate=null。
+  · 机主 B（PLF110 / 16.0.10.501(CN01) / 6.1.157）：钉档后日志里 MT管理器 的窗口请求变成 144；
+    补上 systemui/桌面 后，动静对比 20 秒 panel 全程 144 hop=1（渲染上限 144.00002），钉档条目 18。
+  · v7.4.13 的“工具自动铺开 + 钉档默认开启”还没来得及在真机上复测（测试机当时未连接），
+    这两项都是加法（新增脚本 + 新增 0 字节标记），刷前请在本机过一遍：刷入重启后确认
+    /sdcard/Download/PLF110-工具/ 出现 6 个脚本，fight.sh 显示 pin=on。
+
+【七、回复话术】
+  · “还是被拉回 120/60” → 让他跑 1-一键诊断.sh（长按执行），把报告里的“同期 RefreshRate”发你；
+    常见就是某个未列入名单的应用，加进 pin_list.txt 后 fight.sh pin + 重启；
+  · “静止时掉 60” → 多为厂商省电策略（部分固件 ADFR），可接受就不动；
+  · “开不了机” → 长按电源键 10 秒强制重启，进系统后在 KernelSU 里停用模块。

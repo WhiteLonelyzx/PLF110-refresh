@@ -1,0 +1,70 @@
+﻿
+C:\mtkoc\fw\vboot-ramdisk\lib\modules\aa600_p_3_a0025_vdo_panel.ko:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000002800 <get_mode_enum>:
+    2800: d503233f     	paciasp
+    2804: a9bf7bfd     	stp	x29, x30, [sp, #-0x10]!
+    2808: 910003fd     	mov	x29, sp
+    280c: b4000120     	cbz	x0, 0x2830 <get_mode_enum+0x30>
+    2810: 94000000     	bl	0x2810 <get_mode_enum+0x10>
+    2814: 7101641f     	cmp	w0, #0x59
+    2818: 5400016c     	b.gt	0x2844 <get_mode_enum+0x44>
+    281c: 7100781f     	cmp	w0, #0x1e
+    2820: 540001e0     	b.eq	0x285c <get_mode_enum+0x5c>
+    2824: 7100f01f     	cmp	w0, #0x3c
+    2828: 54000360     	b.eq	0x2894 <get_mode_enum+0x94>
+    282c: 14000017     	b	0x2888 <get_mode_enum+0x88>
+    2830: 90000008     	adrp	x8, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    2834: b9400108     	ldr	w8, [x8]
+    2838: 36f80368     	tbz	w8, #0x1f, 0x28a4 <get_mode_enum+0xa4>
+    283c: 128002a0     	mov	w0, #-0x16              // =-22
+    2840: 14000016     	b	0x2898 <get_mode_enum+0x98>
+    2844: 7101e01f     	cmp	w0, #0x78
+    2848: 540001c0     	b.eq	0x2880 <get_mode_enum+0x80>
+    284c: 7101681f     	cmp	w0, #0x5a
+    2850: 540001c1     	b.ne	0x2888 <get_mode_enum+0x88>
+    2854: 52800020     	mov	w0, #0x1                // =1
+    2858: 14000010     	b	0x2898 <get_mode_enum+0x98>
+    285c: 90000008     	adrp	x8, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    2860: b9400108     	ldr	w8, [x8]
+    2864: 7100051f     	cmp	w8, #0x1
+    2868: 540003ec     	b.gt	0x28e4 <get_mode_enum+0xe4>
+    286c: 90000008     	adrp	x8, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    2870: 39400108     	ldrb	w8, [x8]
+    2874: 35000388     	cbnz	w8, 0x28e4 <get_mode_enum+0xe4>
+    2878: 52800060     	mov	w0, #0x3                // =3
+    287c: 14000007     	b	0x2898 <get_mode_enum+0x98>
+    2880: 52800040     	mov	w0, #0x2                // =2
+    2884: 14000005     	b	0x2898 <get_mode_enum+0x98>
+    2888: 90000008     	adrp	x8, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    288c: b9400108     	ldr	w8, [x8]
+    2890: 36f801c8     	tbz	w8, #0x1f, 0x28c8 <get_mode_enum+0xc8>
+    2894: 2a1f03e0     	mov	w0, wzr
+    2898: a8c17bfd     	ldp	x29, x30, [sp], #0x10
+    289c: d50323bf     	autiasp
+    28a0: d65f03c0     	ret
+    28a4: 90000001     	adrp	x1, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    28a8: 91000021     	add	x1, x1, #0x0
+    28ac: 90000000     	adrp	x0, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    28b0: 91000000     	add	x0, x0, #0x0
+    28b4: 52801502     	mov	w2, #0xa8               // =168
+    28b8: aa0103e3     	mov	x3, x1
+    28bc: 94000000     	bl	0x28bc <get_mode_enum+0xbc>
+    28c0: 128002a0     	mov	w0, #-0x16              // =-22
+    28c4: 17fffff5     	b	0x2898 <get_mode_enum+0x98>
+    28c8: 90000000     	adrp	x0, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    28cc: 91000000     	add	x0, x0, #0x0
+    28d0: 90000001     	adrp	x1, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    28d4: 91000021     	add	x1, x1, #0x0
+    28d8: 52801702     	mov	w2, #0xb8               // =184
+    28dc: 94000000     	bl	0x28dc <get_mode_enum+0xdc>
+    28e0: 17ffffed     	b	0x2894 <get_mode_enum+0x94>
+    28e4: 90000000     	adrp	x0, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    28e8: 91000000     	add	x0, x0, #0x0
+    28ec: 90000001     	adrp	x1, 0x2000 <oplus_esd_backlight_recovery+0x1b0>
+    28f0: 91000021     	add	x1, x1, #0x0
+    28f4: 528016c2     	mov	w2, #0xb6               // =182
+    28f8: 94000000     	bl	0x28f8 <get_mode_enum+0xf8>
+    28fc: 17ffffdf     	b	0x2878 <get_mode_enum+0x78>

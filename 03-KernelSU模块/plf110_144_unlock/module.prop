@@ -1,0 +1,7 @@
+id=plf110_144_unlock
+name=PLF110 刷新率控制（144Hz 解锁 + 设置同步）
+version=6.0
+versionCode=6
+author=本机生成（可审计，无混淆代码）
+description=解锁框架 144Hz 档位，并让刷新率选择真正生效：读取系统里 oplus_customize_screen_refresh_rate（设置页面写入的值），用 SurfaceFlinger 1035 把面板切到 60/90/120/144 对应档位。设置里"高刷新率"=144Hz、"标准刷新率"=60Hz、"智能切换"=120Hz。模块 WebUI / 执行按钮 可直接选档。卸载：删除模块或建 disable 文件后重启。
+webui=1

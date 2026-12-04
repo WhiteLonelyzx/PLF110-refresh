@@ -1,0 +1,6 @@
+id=plf110_refresh
+name=PLF110 144Hz 刷新率模块
+version=8.0.1
+versionCode=801
+author=Lonix（酷安）
+description=一加 Ace 5 竞速版（PLF110/PLK110）ColorOS 17 运行时刷新率模块：144Hz 为主档（链路对齐作者 1399Mbps），新增 145Hz（作者实测过的上界档）；150/160/165 已移除。

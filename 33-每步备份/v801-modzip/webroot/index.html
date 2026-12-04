@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PLF110 刷新率</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 20px 16px 32px;
+    background: #0f1115; color: #e8eaed;
+    font: 16px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  h1 { font-size: 20px; margin: 4px 0 2px; font-weight: 600; }
+  .sub { color: #9aa0a6; font-size: 13px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    appearance: none; border: 1px solid #2a2f3a; border-radius: 14px;
+    background: #1a1e26; color: #e8eaed; padding: 18px 10px;
+    font-size: 17px; font-weight: 600; width: 100%;
+  }
+  button.wide { grid-column: 1 / -1; }
+  button:active { background: #232936; transform: scale(0.985); }
+  button.hi { border-color: #3b6ea5; background: #16283c; }
+  .hz { display: block; font-size: 12px; font-weight: 400; color: #9aa0a6; margin-top: 4px; }
+  .card { margin-top: 18px; padding: 14px; border-radius: 14px; background: #141821; border: 1px solid #222834; }
+  .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
+  .row span:first-child { color: #9aa0a6; }
+  #msg { margin-top: 14px; font-size: 13px; color: #8ab4f8; white-space: pre-wrap; word-break: break-all; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<h1>屏幕刷新率</h1>
+<div class="sub">PLF110 · 直接切换面板档位（与系统设置里的选项同步）</div>
+
+<div class="grid">
+  <button class="wide" data-idx="0">智能切换<span class="hz">auto → 120Hz</span></button>
+  <button data-idx="2">60 Hz<span class="hz">省电</span></button>
+  <button data-idx="1">90 Hz<span class="hz">均衡</span></button>
+  <button data-idx="3">120 Hz<span class="hz">原生最高</span></button>
+  <button class="hi" data-idx="4">144 Hz<span class="hz">超频</span></button>
+  <button class="hi" data-high="150">150 Hz<span class="hz">面板超频 · 先试这个（3 分钟不确认自动回 144）</span></button>
+  <button class="hi" data-high="165">165 Hz<span class="hz">面板超频 · 只有体质好的屏能稳（3 分钟不确认自动回 144）</span></button>
+  <button data-keep="1">确认保留高频档<span class="hz">画面正常时点这个，取消自动回退</span></button>
+</div>
+
+<div class="card">
+  <div class="row"><span>系统设置值</span><span id="v-set">-</span></div>
+  <div class="row"><span>面板实际</span><span id="v-fps">-</span></div>
+  <div class="row"><span>DSI 速率</span><span id="v-rate">-</span></div>
+  <div class="row"><span>高频档</span><span id="v-high">-</span></div>
+  <div class="row"><span>结构校验</span><span id="v-ver">-</span></div>
+</div>
+
+<div id="msg"></div>
+
+
+<script>
+// 模块目录可能有多个名字（改名/重装后），逐个尝试，避免 WebUI 点了没反应
+const MODDIRS = [
+  "/data/adb/modules/plf110_refresh",
+  "/data/adb/modules_update/plf110_refresh",
+  "/data/adb/modules/plf110_144_unlock"
+];
+const P = "/sys/module/plf110_144_mode/parameters";
+const STATUS = P + "/status";
+
+function exec(cmd) {
+  return new Promise((resolve) => {
+    try {
+      if (window.ksu && typeof ksu.exec === "function") {
+        try {
+          const r = ksu.exec(cmd, (code, out) => resolve(out == null ? "" : String(out)));
+          if (r && typeof r.then === "function") r.then(v => resolve(v == null ? "" : String(v))).catch(() => {});
+        } catch (e) {
+          try { ksu.exec(cmd).then(v => resolve(String(v))).catch(() => resolve("")); } catch (e2) { resolve(""); }
+        }
+      } else { resolve(""); }
+    } catch (e) { resolve(""); }
+  });
+}
+
+function toast(m) { try { if (window.ksu && ksu.toast) ksu.toast(m); } catch (e) {} }
+function msg(t) { document.getElementById("msg").textContent = t; }
+function pick(re, s) { const m = re.exec(s); return m ? m[1] : "-"; }
+
+function setrateCmd(idx) {
+  let cmd = "";
+  for (const d of MODDIRS) {
+    cmd += "if [ -f " + d + "/setrate.sh ]; then sh " + d + "/setrate.sh " + idx + "; exit $?; fi; ";
+  }
+  return cmd + "echo 没有找到 setrate.sh，模块目录可能被改名了";
+}
+
+async function refresh() {
+  const out = await exec("cat " + STATUS);
+  const ok = out && out.length > 0;
+  document.getElementById("v-fps").textContent = ok
+    ? pick(/active_fps=(-?\d+)/, out) + " fps"
+    : "读取失败（WebUI 权限或模块未加载）";
+  document.getElementById("v-rate").textContent = ok
+    ? pick(/(?:^|[^a-z_])data_rate=(\d+)/, out) + " Mbps/通道"
+    : "-";
+  document.getElementById("v-ver").textContent = ok
+    ? "verified=" + pick(/verified=(\d+)/, out) + "  hopping=" + pick(/hopping=(-?\d+)/, out)
+    : "-";
+  const set = (await exec("settings get secure oplus_customize_screen_refresh_rate") || "").trim();
+  const names = { "0": "智能切换", "1": "90 Hz", "2": "60 Hz", "3": "120 Hz", "4": "144 Hz" };
+  document.getElementById("v-set").textContent = names[set] || set || "-";
+  const high = (await exec("cat /data/adb/modules/plf110_refresh/use165 2>/dev/null || echo 144") || "144").trim();
+  document.getElementById("v-high").textContent = (high === "150" || high === "165")
+    ? high + " Hz（面板超频）" : "144 Hz（安全档）";
+  if (ok) {
+    const v = pick(/verified=(\d+)/, out);
+    if (v === "0") msg("注意：verified=0 表示这个内核模块跟本机面板驱动不匹配，只会只读、不写参数。");
+  }
+}
+
+document.querySelectorAll("button[data-idx]").forEach(b => {
+  b.addEventListener("click", async () => {
+    const idx = b.dataset.idx;
+    msg("切换中…");
+    const out = await exec(setrateCmd(idx));
+    msg(out && out.trim() ? out.trim() : "已执行，但没有回显 —— 请下拉刷新看上面的数值");
+    toast("刷新率 -> " + b.textContent.split("\n")[0]);
+    setTimeout(refresh, 800);
+  });
+});
+
+document.querySelectorAll("button[data-high]").forEach(b => {
+  b.addEventListener("click", async () => {
+    const hz = b.dataset.high;
+    msg("正在切到 " + hz + " Hz（面板超频，试用 3 分钟）…");
+    let cmd = "";
+    for (const d of MODDIRS) {
+      cmd += "if [ -f " + d + "/highrate.sh ]; then sh " + d + "/highrate.sh " + hz + "; exit $?; fi; ";
+    }
+    cmd += "echo 没有找到 highrate.sh（模块目录被改名了？）";
+    const out = await exec(cmd);
+    msg((out && out.trim()) || ("已切到 " + hz + " Hz"));
+    toast(hz + " Hz 试用中：画面正常请点“确认保留高频档”");
+    setTimeout(refresh, 2000);
+  });
+});
+
+document.querySelectorAll("button[data-keep]").forEach(b => {
+  b.addEventListener("click", async () => {
+    let cmd = "rm -f /data/adb/plf110_refresh/highrate.trial; echo 已确认保留当前高频档";
+    const out = await exec(cmd);
+    msg((out && out.trim()) || "已确认保留");
+    toast("已确认保留高频档");
+    setTimeout(refresh, 800);
+  });
+});
+
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

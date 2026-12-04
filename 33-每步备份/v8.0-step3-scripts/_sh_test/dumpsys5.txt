@@ -1,0 +1,12 @@
+Display 4627039422300187648
+    port=0
+    activeMode={id=1, hwcId=1, resolution=1080x2392, vsyncRate=144.00 Hz, dpi=397.57x391.98, group=0, vrrConfig=N/A, hdrOutputType=INVALID}
+    displayModes=
+        {id=0, hwcId=0, resolution=1080x2392, vsyncRate=120.00 Hz, dpi=397.57x391.98, group=0, vrrConfig=N/A, hdrOutputType=INVALID}
+        {id=1, hwcId=1, resolution=1080x2392, vsyncRate=144.00 Hz, dpi=397.57x391.98, group=0, vrrConfig=N/A, hdrOutputType=INVALID}
+        {id=2, hwcId=2, resolution=1080x2392, vsyncRate=90.00 Hz, dpi=397.57x391.98, group=0, vrrConfig=N/A, hdrOutputType=INVALID}
+        {id=3, hwcId=3, resolution=1080x2392, vsyncRate=60.00 Hz, dpi=397.57x391.98, group=0, vrrConfig=N/A, hdrOutputType=INVALID}
+        {id=4, hwcId=4, resolution=1080x2392, vsyncRate=30.00 Hz, dpi=397.57x391.98, group=0, vrrConfig=N/A, hdrOutputType=INVALID}
+
+Display 999 (virtual)
+        {id=0, hwcId=0, resolution=1920x1080, vsyncRate=60.00 Hz, group=0}

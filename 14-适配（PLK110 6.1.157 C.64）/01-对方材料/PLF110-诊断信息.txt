@@ -1,0 +1,58 @@
+=== PLF110 诊断信息（v7.3）===
+采集时间: 2026-09-26 01:16:28
+
+--- 设备与系统 ---
+型号      : PLK110 / OP60FFL1
+系统版本  : PLK110_16.0.3.502(CN01)  [PLF110_11_C.64]
+Android   : 16
+内核版本  : 6.1.157-android14-11-o-gc2dad16af736
+KMI 前缀  : 6.1.157-android14-11
+
+--- 面板驱动 ---
+本机已加载的面板相关内核模块（用来判断是哪块屏）：
+    aa600_p_3_a0025_vdo_panel  (refcnt=0)
+    aa600_p_7_a0025_vdo_panel  (refcnt=0)
+    mtk_panel_ext  (refcnt=15)
+    panel_ab946_p_3_a0020_dsi_cmd_bcp  (refcnt=0)
+    panel_ab948_p_7_a0020_dsi_cmd  (refcnt=0)
+    panel_ae037_p_3_a0026_dsi_vdo  (refcnt=0)
+    panel_alpha_jdi_nt36672e_cphy_vdo  (refcnt=0)
+    panel_alpha_jdi_nt36672e_vdo_60hz  (refcnt=0)
+    panel_nt37801_cmd_fhd  (refcnt=0)
+    panel_nt37801_cmd_fhd_plus  (refcnt=0)
+    panel_truly_nt35595_cmd  (refcnt=0)
+    panel_truly_td4330_cmd  (refcnt=0)
+  注：这些 .ko 运行时不在文件系统里（只在 vendor_boot ramdisk 中）。
+  v7.3 起面板结构偏移由模块开机自动推导，不再需要您提供该文件。
+  顺手在常见路径找一下（找不到属正常）：
+    （未找到 .ko 文件）
+
+--- 面板结构自动适配（v7.3）---
+kptr_restrict       : 2
+内核配置            : CONFIG_KALLSYMS_ALL=y CONFIG_MODVERSIONS=y CONFIG_MODULE_FORCE_LOAD=未设置
+kallsyms 里的面板符号（地址已隐去，只列类型/名字/模块）：
+模块收到的候选      : 
+adapt.log 尾部:
+    09-26 01:14:18 ok aa600_p_7_a0025_vdo_panel set=+0x754 enum=+0x2040 en=+0x940 dis=+0xb70
+    09-26 01:14:18 ok aa600_p_3_a0025_vdo_panel set=+0x7ac enum=+0x1d68 en=+0x998 dis=+0xbc8
+    09-26 01:14:18 ok panel_ab948_p_7_a0020_dsi_cmd set=+0x7fc enum=+0x290 en=+0x1274 dis=+0x142c
+    09-26 01:14:18 候选写入缓存：panel_flavors=754,2040,940,b70;7ac,1d68,998,bc8;7fc,290,1274,142c
+
+--- 本模块状态 ---
+选中的 ko : 
+autoload  : 09-26 01:14:18 panel_adapt: panel_flavors=754,2040,940,b70;7ac,1d68,998,bc8;7fc,290,1274,142c 09-26 01:14:18 unsupported kernel: 6.1.157-android14-11-o-gc2dad16af736 -> 保持系统原样，不加载任何 ko 
+sync 日志 : 09-26 01:14:45 refresh control v7.3 up (kernel 6.1.157-android14-11-o-gc2dad16af736, ko=none) 
+模块 status: （内核模块未加载）
+
+--- 环境 ---
+Root      : uid=0(root) gid=0(root) groups=0(root) context=u:r:su:s0
+KernelSU  : KernelSU_NULL bin log module_configs profile 
+已装模块  : HWFFDSbootanimation R.I.P YH_YC citadel extreme_gt hma_oss_zygisk mls oneplus15 playintegrityfix plf110_refresh remove_thermals tricky_store zygisk_lsposed zygisksu 
+
+=== 如需支持其他内核版本，请再提供下面两项之一 ===
+A. root 终端执行：cat /proc/kallsyms > /sdcard/kallsyms.txt
+   （把 kallsyms.txt 发来，约 20 MB）
+B. boot.img / init_boot.img（可从中提取 __kcrctab 符号 CRC）
+
+说明：面板驱动的结构偏移 v7.3 起由模块开机自动推导（见上面适配一栏），
+      已不再需要 vendor_boot.img / 面板 .ko；跨内核唯一必需的是符号 CRC。

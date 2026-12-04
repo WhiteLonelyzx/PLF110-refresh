@@ -1,0 +1,24 @@
+=== PLF110 v7.5.3（两特性深挖）校验值 2026-09-30 ===
+
+模块（KernelSU）
+  PLF110 刷新率六档-v7.5.3（含动效限帧与VRR深挖，C.60+C.64）.zip
+  132729 B   MD5 edd15ee77cdf43b9c8d614af3097534a
+  SHA256 84e9f99dcd23fb6679da8b26fa6502c8146cc5bb1521160c3fbfc643aabda973
+  version=7.5.3-Lonix / versionCode=93 / 38 个文件
+  ko 与 v7.5.2 相同（本版没改内核）：
+    C.60 (6.1.134) 181600 B MD5 834453089b5c8c1967aa197768ca2b76
+    C.64 (6.1.157) 181600 B MD5 e63ea4e43fd5acf6876464949a9a06b6
+  新增文件：dynframe.sh（动效帧率补丁）、df_on.sh / df_off.sh（工具 16/17）
+
+APK（与 v7.5.2 配套的那份相同，未改动）
+  PLF110-设置页刷新率六档-LSPosed模块-v1.3.apk
+  16847 B   MD5 ab01a5c00db2135c7c05ce8f0e43b2b4
+  versionCode 4 / versionName 1.3
+
+本版新增的设计值（写进 /data 的配置副本，可还原）
+  · 动效帧率：/data/oplus/os/sys_dynamic_frame_config.xml
+      version 20250208 -> 20990101，<enable>false</enable>，<isOpen>0</isOpen>，thermalLimit 保持 47
+      （绝不改 targetFramerate：框架 isFrameRateValid 只认 120/90，改成 144 会让整份解析失败）
+  · VRR strong：/data/system/oplus_vrr_config.json
+      touch_idle=false / touch_frame_change=false / refreshrate_director=false /
+      limit_fps_when_app_exit=false / record_reduce_rate_config={}

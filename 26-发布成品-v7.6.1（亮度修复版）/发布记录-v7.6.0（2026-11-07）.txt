@@ -1,0 +1,12 @@
+2026-11-07  v7.6.0（ColorOS 17 适配版）
+
+系统：PLF110_17.0.0.101(CN01) / Android 17 / 内核 6.1.157-android14-11-o-ga05da223fb30
+root：SukiSU Ultra 4.2.1（LKM，init_boot）保留成功
+
+新增：ko/6.1.157-android14-11-o-ga05da223fb30/PLF110_144_Mode.ko（181,600 B / MD5 0385f641f4efa045d565ecdd200f9b15 / vermagic 新内核）
+实测：verified=1 · panel=auto · modes=5/avail=5 · 144 → 144Hz/link1394 · 150 → 1452 · 165 → 1600 · io_cmd=ok · dtbo=untouched
+
+档位记忆实测：把 tier 设成 3（120Hz）→ 重启 → 开机日志 rate=3、active_fps=120 → **记住**；
+150/165 属超频档，每次开机按设计重置回基础档，需重新确认。
+
+产物：模块 175342 B / MD5 155a4833962315f3b477b4b485d7de6e ｜ APK 20943 B / MD5 f4cc0a031010b5ca278004f8e548dec0 ｜ 源码 439329 B / MD5 09793dfc487df122129908d4650018ec

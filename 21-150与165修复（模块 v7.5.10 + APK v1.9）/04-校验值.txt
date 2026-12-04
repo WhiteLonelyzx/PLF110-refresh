@@ -1,0 +1,17 @@
+=== 校验值（2026-10-01 真机修复版）===
+
+模块（KernelSU）
+  PLF110 刷新率六档-v7.5.10（150-165 根因修复）.zip
+  135764 B   MD5 3e5ae480775037226d32a0f747667d36
+  version=7.5.10-Lonix / versionCode=100
+
+APK（LSPosed，包名 com.plf110.refresh）
+  PLF110-设置页刷新率扩展-v1.9.apk
+  20943 B    MD5 aa91cab18fcfa58509c14fdcb5e27904
+  versionCode 7 / versionName 1.9 / label PLF110 刷新率扩展
+
+真机验证（PLK110 / PLF110_16.0.7.200 / kernel 6.1.134）
+  意图 150 -> mode165=150  active_fps=150  link=1452  hopping=1  state=ok
+  意图 165 -> mode165=165  active_fps=165  link=1600  hopping=1  state=ok
+  意图 144 -> mode165=144  link=1394
+  设置页行序：智能切换（自动）-> 60 Hz -> 90 Hz -> 120 Hz -> 144 Hz -> 150 Hz -> 165 Hz

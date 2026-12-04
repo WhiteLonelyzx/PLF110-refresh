@@ -1,0 +1,10 @@
+2026-11-07  v7.6.1（亮度修复版）
+
+修复：ColorOS 17 上 >120Hz 时亮度调节失灵 —— 私有参数副本只拷 66584 字节（旧结构体大小），
+新内核结构体变长后新增字段为 0；改为按参数表地址间隔（= 真实大小）拷贝，缓冲区 128KB。
+另：不再注入 highBrightnessRateId。
+
+ko：246,576 B / MD5 a70ce4959a58964f275fc91aa0599989（vermagic 新内核）
+真机（7.6.1，重启后）：verified=1 · panel=auto · modes=5/avail=5 · active_fps=144 · link=1394 · 亮度正常
+
+包：176277 B / MD5 2697a31b296e6cbf910188e3d400f981 ｜ APK 20943 B / f4cc0a031010b5ca278004f8e548dec0 ｜ 源码 440537 B / dcd021977cf26d75fa431f527fe5d545

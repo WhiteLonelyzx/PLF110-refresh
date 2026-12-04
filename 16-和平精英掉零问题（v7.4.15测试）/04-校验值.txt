@@ -1,0 +1,9 @@
+﻿=== v7.4.15 测试版 校验值 ===
+
+PLF110 刷新率四档-v7.4.15（含C.60+C.64双内核）.zip  119060 B  MD5=4fdc7c65155c7b3ccee147aed4f35abf
+    SHA256=3af730529874a1da2980a22ac7b0f6a756fcd5a39bc2e9cc703e9c9c6c66db23
+PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk  12751 B  MD5=b83b718fce0558bda46d9f6dbf24b90f
+    SHA256=7c7bcf1a0bf4fee62e29ff7751a17d8b933e2b2ab8809579339c45c7a2cb6d51
+02-发给机友的话（直接复制）.txt  1746 B  MD5=db009481d6c3ef4c7413a8bdcdf1150d
+03-分析报告-和平精英144掉0.md  8885 B  MD5=95b94640973c72c25076f698da183382
+04-校验值.txt  587 B  MD5=c43dc031613b4fa05a1cbfd6241b9e51

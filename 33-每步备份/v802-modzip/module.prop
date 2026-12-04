@@ -1,0 +1,6 @@
+id=plf110_refresh
+name=PLF110 144Hz 刷新率模块
+version=8.0.6
+versionCode=806
+author=Lonix（酷安）
+description=一加 Ace 5 竞速版（PLF110/PLK110）：144Hz 及以下走稳定老方案；145Hz 仅在已验证内核（6.1.157-ga05）上开放。8.0.6：普通档位切换提速（后台复核 + 1 秒轮询）。150/160/165 已移除。

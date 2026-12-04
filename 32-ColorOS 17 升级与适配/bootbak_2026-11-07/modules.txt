@@ -1,0 +1,15 @@
+IMS_VAROS
+OnePlus15
+TA_enhanced
+VulkanRenderBoost
+asoul_affinity_opt
+extreme_gt
+hidedata
+playintegrityfix
+plf110_refresh
+scene_systemless
+serial_randomizer
+tricky_store
+uperf
+zygisk_lsposed
+zygisksu

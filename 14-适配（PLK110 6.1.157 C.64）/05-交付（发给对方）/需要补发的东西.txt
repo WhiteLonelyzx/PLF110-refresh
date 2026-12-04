@@ -1,0 +1,37 @@
+给对方的补充请求（只需一条命令 · 输出约 1 MB 文本）
+==============================================================
+
+【为什么要这一步】
+  你发来的 boot.img 我已经解开了（内核 6.1.157，配置也拿到了），但编一份能在你手机上加载的 .ko，
+  还需要"符号校验码（CRC）"。CRC 的数值存在内核镜像里，而定位它们需要一张"CRC 符号地址表"——
+  你之前 cat /proc/kallsyms 得到的那份地址被系统屏蔽成全 0 了，用不了。
+
+  所以请再跑下面这条命令，它只挑出 CRC 符号那一小部分（约 1 MB 文本，不是 23 MB）。
+
+【在 root 终端里依次执行】
+
+    su
+    echo 0 > /proc/sys/kernel/kptr_restrict
+    grep -E " (linux_banner|__crc_)" /proc/kallsyms > /sdcard/plf110-crc.txt
+    echo 2 > /proc/sys/kernel/kptr_restrict
+    exit
+
+  然后把 /sdcard/plf110-crc.txt 发回来即可（它开头几行长这样： ffffffc08xxxxxxx R __crc_xxx ，
+  只要地址不是一串 0 就对了）。
+
+【备选（如果上面那条嫌麻烦）】
+  直接再跑一次模块里的采集脚本也行，它会做同样的"临时解除屏蔽"动作：
+      sh /data/adb/modules/plf110_refresh/collect_kernel_info.sh
+  然后把 /sdcard/PLF110-新内核适配材料/ 整个文件夹（或里面的 kallsyms.txt）发来。
+  缺点是文件大一些（约 23 MB）。
+
+【还差的另一件事（可以同时给）】
+  设置 → 显示与亮度 → 屏幕刷新率：现在还是【三行】吗？
+  新版固件的设置页可能被改过，决定 LSPosed 那个"四行"模块要不要跟着适配。
+  （内核部分不受影响：装好后可用 WebUI / setrate.sh 切档。）
+
+【我会怎么用它】
+  1) 用你给的 __crc_ 地址 + 我手里的 boot.img，读出你这台内核的完整 CRC 表；
+  2) 把它写进模块源码的 ____versions 表，用你的 vermagic 重新编译；
+  3) verify_ko.py 全绿后，打包成含"两个内核版本"的模块 zip（C.60 与你的 C.64 都能用）；
+  4) 发你 zip，你刷入 + 重启，看到 verified=1 / 144Hz 即成功。

@@ -1,0 +1,293 @@
+# PLF110 刷新率四档（60/90/120/144）完整安装说明
+
+作者：Lonix（酷安）　　文档 v1.2（对应内核模块 v7.3）　　更新日期：2026-09-25
+适用机型：一加 Ace 5 竞速版 PLF110
+系统要求：ColorOS 16  PLF110_16.0.7.200(CN01)（C.60），内核 6.1.134-android14-11-o-gdc14497d02db
+
+本文把所有需要下载的东西、下载地址、安装顺序、验证方法、出问题的救援办法全部写清楚，照着做即可。
+
+## v7.3 更新点（2026-09-25）
+
+- 新增【多固件自适应】：每次开机自动从 /proc/kallsyms 推导面板驱动的结构偏移。固件换了面板驱动、
+  或内核版本变化导致面板函数顺序改变时，不用重编模块也能适配。
+- 新增【真正的临时停用】：touch /data/adb/plf110_refresh/inert 后模块保持只读
+  （旧版会在开机约 10 秒后被同步循环改成实时）。
+- 修复【面板锚点自愈】：手动 rmmod/insmod 或同步循环重载后能重新找到面板，不再永久停在 verified=0。
+- 新增 collect_kernel_info.sh：换内核时一键收集适配材料（解除地址屏蔽后的 kallsyms +
+  内核配置 + 诊断信息），再补一个 boot.img 即可。
+- 说明：跨内核版本仍需要对应的 .ko（内核强制校验符号 CRC），详见《多内核多系统版本支持说明》。
+
+## 目录
+
+一、整套方案由什么组成
+二、需要下载的软件与模块（含下载地址）
+三、安装前检查（1 分钟确认设备符合条件）
+四、安装步骤（共 5 步）
+五、验证是否安装成功
+六、日常使用与三种切档方式
+七、常见问题 FAQ
+八、出问题了怎么救（黑屏 / 花屏 / 进不去系统）
+九、卸载与完全还原
+十、风险提示与免责声明
+十一、致谢与许可
+附录 A：下载地址汇总
+附录 B：发布包文件对照表
+
+## 一、整套方案由什么组成
+
+要实现「设置里四档可点、点哪档就真是哪档」，现在只需要一个模块 + 一个 APK：
+
+- 合并模块 PLF110 刷新率四档（plf110_refresh）：一个模块干两件事
+  ① 向系统显示模式表注入 144Hz 档位（本机原有只有 60/90/120/30）
+  ② 读取设置里选中的档位，把面板真正切过去（含 WebUI、action 按钮、setrate.sh）
+  并且支持多内核/多系统版本：内部按 ko/<内核版本>/ 存放多份 .ko，开机自动按当前内核匹配（详见《多内核多系统版本支持说明》）
+- LSPosed 模块 com.plf110.refresh：把设置页原本三行换成 60/90/120/144 四行
+- 另外附带源码包（GPL 要求随二进制提供源码）
+
+前置环境：手机需要已经 Root（KernelSU 或 SukiSU Ultra）并且已经装好 LSPosed。下面第二章说明这两个怎么装、去哪里下载。
+
+## 二、需要下载的软件与模块（含下载地址）
+
+### 2.1 必需：Root 环境（已经 Root 的跳过）
+
+KernelSU（内核级 Root 方案）
+- 官网与文档：https://kernelsu.org/zh_CN/
+- 管理器 APK 与内核源码（GitHub Releases）：https://github.com/tiann/KernelSU/releases
+- 说明：需要先解锁 Bootloader，再把 KernelSU 编译进内核（或按官方文档修补 init_boot / boot 镜像后刷入）。官方有中文安装教程：https://kernelsu.org/zh_CN/guide/installation.html
+
+SukiSU Ultra（本方案实测使用的分支，推荐本机同款）
+- 官网：https://sukisu.org/zh/
+- GitHub Releases（管理器 APK 与内核）：https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases
+- 安装参考：https://sukisu.org/zh/guide/installation
+
+注意：**手机必须已经 Root 过**。没解锁 BL / 没有 Root 的话，请先照上面官方文档完成，再回来装本方案的模块。
+
+### 2.2 必需：Zygisk 与 LSPosed（已经装了 LSPosed 的跳过）
+
+LSPosed 是 Xposed 框架的现代实现，本方案的设置页四档模块必须依赖它。
+
+第一步：Zygisk 提供者（LSPosed 运行需要）
+- Zygisk Next（推荐）：https://github.com/Dr-TSNG/ZygiskNext/releases
+- 或者使用 SukiSU Ultra / KernelSU 自带的 Zygisk（zygisksu），在 KernelSU 管理器里开启即可
+
+第二步：LSPosed 本体（刷入方式与 Magisk 模块相同）
+- 官方仓库（GitHub Releases）：https://github.com/LSPosed/LSPosed/releases
+- 仍在维护的分支（新系统用这个更稳）：https://github.com/JingMatrix/LSPosed/releases
+- 官网：https://lsposed.org/
+
+装好后重启手机，LSPosed 管理器的入口有几种（取决于版本）：
+- 通知栏里的「LSPosed 已加载」通知
+- 或在拨号盘输入 *#*#5776733#*#*
+- 或桌面上出现的 LSPosed 图标
+
+### 2.3 本方案发布的文件（就是本帖附件，共 3 个）
+
+- PLF110 刷新率四档-v7.1-合并模块（含多内核支持）.zip
+  ← 一个模块搞定：注入 144Hz 档位 + 档位同步（含 WebUI / action / setrate.sh）
+- PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk
+  ← 把设置页三行换成 60/90/120/144 四行
+- PLF110_144_源码与构建工具.zip（GPL-2.0 源码与构建脚本，普通用户可以不看）
+
+这三个文件**只在本帖附件下载**，不要去第三方站点找同名文件。
+另附《安装说明》《多内核多系统版本支持说明》两份文档。
+
+模块目录里还带了一个 **collect_info.sh**：root 下执行会生成 `/sdcard/PLF110-诊断信息.txt`，
+里面记录机型、系统版本、完整内核版本、面板驱动信息与模块状态。
+如果你想让作者支持**你这台机器的内核版本**，把这份文件连同 `kallsyms.txt`（`cat /proc/kallsyms > /sdcard/kallsyms.txt`）
+和 `vendor_boot.img` 发到评论区即可（详见《多内核多系统版本支持说明》第八章）。
+
+### 2.4 可选：查看实时刷新率的工具（想验证效果就装）
+
+Scene（酷安/社区常用的性能与监控工具箱，能直接显示当前屏幕刷新率）
+- 开源仓库（GitHub Releases）：https://github.com/helloklf/vtools/releases
+- 或在酷安搜索「Scene」
+
+DevCheck（显示硬件信息与实时刷新率）
+- 官网：https://flar2.dev/
+
+### 2.5 可选：adb 工具（要做进阶验证或救援时用）
+
+- 官方 platform-tools：https://developer.android.com/tools/releases/platform-tools
+- 用途：读取内核模块状态、在手机异常时远程停用模块（第八、九章的命令都需要它）
+
+### 2.6 关于原作者的原版模块（本方案不需要，但说明一下）
+
+本方案的内核模块是**基于原作者「可怜不可怜yya」的开源模块改造**而来，已经包含全部功能，
+所以你**不需要**再去下载原版。若你想看原版或者做对比：
+- 原版模块名称为「ac5r强开144刷新率」，作者是酷安 @可怜不可怜yya
+- 请到该作者在酷安的**原帖**或其帖子里的网盘链接下载（本帖不二次分发他人的文件）
+- 原作者的开源仓库/源码包就附在其原帖中（GPL-2.0），本方案的改造遵循同一许可
+
+## 三、安装前检查（1 分钟确认设备符合条件）
+
+建议逐条确认，避免装完不生效：
+
+1. 机型与系统
+   设置 → 关于手机 → 版本信息，应显示 PLF110_16.0.7.200(CN01)
+   内核版本应为 6.1.134-android14-11-o-gdc14497d02db（设置 → 关于手机 → 内核版本）
+2. Root 状态
+   打开 KernelSU / SukiSU 管理器，能看到「模块」页面说明 Root 正常
+3. LSPosed 状态
+   打开 LSPosed 管理器，能看到「模块」与「日志」页面说明 LSPosed 正常
+4. 已解锁 BL
+   开机第一屏若有「Bootloader unlocked」字样（不同机型提示不同），说明已解锁
+
+以上任意一条不符合，请先完成对应前置，再继续第四章。
+
+## 四、安装步骤（共 4 步）
+
+### 第 1 步：安装合并模块（一个 zip 搞定内核与同步）
+
+1. 打开 KernelSU / SukiSU Ultra 管理器
+2. 底部选「模块」→ 右上角「从本地安装」（不同版本叫法略有差别）
+3. 选择 PLF110 刷新率四档-v7.1-合并模块（含多内核支持）.zip
+4. 安装完成后**先不要重启**
+
+> 合并模块内部会自动按当前内核版本挑选对应的 .ko（`ko/<内核版本>/`），
+> 匹配不到就什么都不加载、系统保持原样，不会因为固件不同而改坏显示。
+
+### 第 2 步：安装 LSPosed 模块
+
+1. 用文件管理器点击 PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk 完成安装（会提示未知来源，允许即可）
+2. 打开 LSPosed 管理器 → 模块 → 找到「PLF110 刷新率四档」并勾选启用
+3. 点开该模块的「作用域」，只勾选「设置」（包名 com.android.settings），其它不用勾
+4. 部分版本会提示需要重启，按提示做
+
+### 第 3 步：重启手机
+
+重启后会自动生效：合并模块在开机早期加载 .ko，开机完成后启动档位同步循环；
+LSPosed 模块在「设置」应用启动时注入。
+
+### 第 4 步（可选）：打开模块 WebUI
+
+在 SukiSU 管理器的模块卡片里点开本模块的 WebUI（网页界面），可以：
+- 五个按钮直接选档（智能切换 / 60 / 90 / 120 / 144）
+- 实时看到「系统设置值 / 面板实际帧率 / DSI 速率」三项数据
+如果提示没有 WebUI 权限，在该模块的设置里放行即可。
+
+## 五、验证是否安装成功
+
+基础验证（不需要电脑）：
+1. 打开 设置 → 显示与亮度 → 屏幕刷新率，应看到四行：60 Hz / 90 Hz / 120 Hz / 144 Hz
+2. 逐行点选，当前行会显示「✓ 当前使用 · …」
+3. 装上 Scene 或 DevCheck 后，逐档点选观察实时刷新率是否随之变化（144 档应显示约 142–144 Hz）
+
+进阶验证（需要 adb 或手机端 root 终端）：
+1. 查看内核模块状态
+   cat /sys/module/plf110_144_mode/parameters/status
+   144 档正常时应包含：active_fps=144  data_rate=1394  hopping=1
+2. 查看同步模块日志
+   cat /data/adb/plf110_144_unlock/log
+   应能看到类似 sync: rate=4 want=144Hz was=60Hz/hop0 -> mode id 1 now=144Hz/hop1
+3. 查看 LSPosed 是否注入成功
+   logcat -d -s PLF110Rate:*
+   应能看到 loaded 与 4 options ready
+
+## 六、日常使用与三种切档方式
+
+方式一（推荐）：直接在 设置 → 显示与亮度 → 屏幕刷新率 里点选四档
+
+方式二：KernelSU 管理器 → 本模块卡片 → 「执行」按钮
+每点一次循环切换：智能切换 → 90 → 60 → 120 → 144
+
+方式三：命令行（手机 root 终端或 adb）
+su -c 'sh /data/adb/modules/plf110_144_unlock/setrate.sh 4'
+参数含义：0=智能切换（本机映射到 120） 1=90  2=60  3=120  4=144
+
+## 七、常见问题 FAQ
+
+问：设置页还是原来的三行，没有变化
+答：LSPosed 没注入成功。依次检查：模块是否勾选启用；「作用域」是否勾了「设置」；是否已重启；
+　　也可以强行停止一次设置应用（设置 → 应用管理 → 找到「设置」→ 强行停止）再重新打开主界面。
+
+问：设置里能选，但实时刷新率没变化
+答：同步模块没跑起来。检查 KernelSU 里 plf110_144_unlock 是否启用；内核模块 plf110_144 是否加载
+　　（lsmod | grep plf110 能看到 plf110_144_mode），然后重启一次。
+
+问：144 Hz 点下去屏幕变黑或画面异常
+答：立刻长按电源键重启，重启后会自动回到 144（默认档）。若重启后仍异常，见第八章救援。
+
+问：能不能上 165 Hz 或者 150 Hz
+答：不能。这两个档位实测「能锁频但画面花屏」。原因是这块 120Hz 原生屏的显示驱动芯片（DDIC）
+　　只有 4 档配置（30/60/90/120），144 Hz 已接近其上限，150/165 超出后画面就会出错。
+　　模块里保留这两档只是为了以后换屏做实验，默认关闭，且同步模块会强制写回 144。
+
+问：装完更耗电了吗
+答：常驻 144 Hz 比智能切换更耗电，属正常现象；想省电就在设置里点 60 Hz 或 90 Hz。
+
+问：重启后失效了
+答：KernelSU 的模块在开机脚本里加载，如果同时装了很多模块导致执行超时，可能没加载成功。
+　　打开 KernelSU 管理器确认两个模块仍是启用状态，再重启一次；仍不行请看第七章第一条。
+
+## 八、出问题了怎么救（黑屏 / 花屏 / 进不去系统）
+
+按严重程度递增处理：
+
+第 1 级：画面异常 / 花屏
+1. 长按电源键 10 秒强制重启，正常情况会自动恢复
+2. 若还能亮屏操作：KernelSU 管理器里停用 plf110_144_unlock 与 plf110_144，然后重启
+
+第 2 级：黑屏但手机其实在运行（有震动、能听到声音）
+1. 用数据线连电脑，adb devices 能看到设备就说明系统是活的
+2. 用 adb 停用两个模块：
+   adb shell su -c 'touch /data/adb/modules/plf110_144_unlock/disable'
+   adb shell su -c 'touch /data/adb/modules/plf110_144/disable'
+   adb shell su -c 'echo 144 > /sys/module/plf110_144_mode/parameters/mode165'
+3. 重启手机：adb reboot
+
+第 3 级：连 adb 也连不上
+1. 长按电源键 + 音量上 15 秒进入 Recovery，选择重启系统
+2. 若无法进入 Recovery：进入 fastboot 模式（关机后长按电源键 + 音量下），用官方固件重刷 boot / init_boot
+3. 本方案不改任何分区，模块全部在 /data 下，所以「重刷 boot + 保留数据」即可恢复，
+   最坏情况按官方救砖流程刷回完整固件
+
+## 九、卸载与完全还原
+
+1. 停用 / 卸载 LSPosed 模块：LSPosed → 模块 → 取消勾选（或直接卸载 APK），设置页立刻恢复原样
+2. 停用两个 KernelSU 模块：KernelSU 管理器 → 分别停用 plf110_144_unlock 与 plf110_144
+3. 重启手机
+
+本方案不改任何分区、不刷镜像、不写系统分区文件，卸载后无残留。
+唯一例外是你手机上留下的安装包，自行删除即可。
+
+## 十、风险提示与免责声明
+
+- 本方案修改的是面板驱动的时序行为，属于屏幕超频，存在黑屏、花屏、显示异常的风险
+- 165 / 150 已实测花屏，请勿开启
+- 屏幕长期超频对面板寿命的长期影响未知，请自行评估
+- 请确认自己已理解以上风险后再使用；因使用本方案造成的任何后果由使用者自行承担
+
+## 十一、致谢与许可
+
+- 本方案（设置页四档模块、档位同步模块、内核改造与本文档）由酷安 @Lonix 制作发布
+- 内核模块原始作者：酷安 @可怜不可怜yya（原包：ac5r强开144刷新率），遵循 GPL-2.0，本改造已按 GPL 附源码
+- 感谢 LSPosed、KernelSU、SukiSU Ultra、Scene 等开源项目
+- 转载请注明作者 Lonix（酷安），请勿倒卖
+
+## 附录 A：下载地址汇总
+
+- KernelSU 官网：https://kernelsu.org/zh_CN/
+- KernelSU Releases：https://github.com/tiann/KernelSU/releases
+- SukiSU Ultra 官网：https://sukisu.org/zh/
+- SukiSU Ultra Releases：https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases
+- Zygisk Next：https://github.com/Dr-TSNG/ZygiskNext/releases
+- LSPosed 官方 Releases：https://github.com/LSPosed/LSPosed/releases
+- LSPosed 维护分支 Releases：https://github.com/JingMatrix/LSPosed/releases
+- LSPosed 官网：https://lsposed.org/
+- Scene 开源 Releases：https://github.com/helloklf/vtools/releases
+- DevCheck 官网：https://flar2.dev/
+- adb platform-tools：https://developer.android.com/tools/releases/platform-tools
+- 原作者的 144Hz 模块：请在酷安搜索作者「可怜不可怜yya」查看其原帖（本帖不二次分发）
+
+## 附录 B：发布包文件对照表
+
+- PLF110-设置页刷新率四档-LSPosed模块-v1.1.apk
+　作者 Lonix　作用：设置页显示四档　装法：普通安装 + LSPosed 勾选启用
+- plf110_144_unlock-v6.2-KernelSU模块.zip
+　作者 Lonix　作用：把设置里的选择真正切到面板　装法：KernelSU 从本地安装
+- PLF110_144_Mode-144-150-165-内核模块.zip
+　Lonix 改造（原作 可怜不可怜yya，GPL-2.0）　作用：注入 144Hz 显示模式　装法：KernelSU 从本地安装
+- PLF110_144_源码与构建工具.zip
+　Lonix 改造　作用：源码、构建与校验脚本（GPL 要求随二进制提供）
+- 安装说明.docx / 安装说明（纯文本）.txt：本文档
+- 酷安发帖正文.docx / .txt：帖子正文，不需要安装

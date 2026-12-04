@@ -1,0 +1,16 @@
+=== PLF110 设置页六档 校验值（2026-09-30）===
+
+APK（LSPosed 模块，包名 com.plf110.refresh）
+  PLF110-设置页刷新率六档-LSPosed模块-v1.2.apk
+  16847 B   MD5 627fa2eba1be3c51007c335ece7773b1
+  versionCode 3 / versionName 1.2 / label PLF110 刷新率六档
+  签名：v3（与旧版 v1.1 相同的 key.jks，可覆盖安装）
+  dex 类：Hook / Hook$OnCreateHook / Hook$ClickHook / Hook$RefreshHook /
+          Hook$ConfirmClick / Hook$RevertClick / Hook$Tick
+
+模块（KernelSU）
+  PLF110 刷新率六档-v7.5.1（APK v1.2 配套，含C.60+C.64双内核）.zip
+  125176 B  MD5 b98f1464315295e18cf0100e0d8f8cc7
+  version=7.5.1-Lonix / versionCode=91
+  ko C.60 181600 B MD5 54b4b3a6df84c91cbbdb46a9df75c95b
+  ko C.64 181600 B MD5 eed2c18bc52de100aea8e037ff63f3b9

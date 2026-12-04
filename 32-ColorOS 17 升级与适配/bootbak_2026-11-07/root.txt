@@ -1,0 +1,11 @@
+uid=0
+context=u:r:ksu:s0
+ksud=ksud 4.2.1-2-gdfae9237 (uapi: 5)
+ksu_version=
+total 8212
+drwx------ 2 root root    3440 2026-11-07 00:16 bin
+-rw-r--r-- 1 root root 8388608 2026-10-17 14:16 ksu_backup_82213c671855640287e3836777206d80155655e3
+drwx------ 2 root root    3440 2026-11-07 00:16 lib
+drwxrwxrwx 2 root root    3440 2026-11-06 22:17 log
+drwxrwxrwx 3 root root    3440 2026-10-16 20:12 module_configs
+-rw-r--r-- 1 root root 8388608 2026-10-17 14:16 /data/adb/ksu/ksu_backup_82213c671855640287e3836777206d80155655e3

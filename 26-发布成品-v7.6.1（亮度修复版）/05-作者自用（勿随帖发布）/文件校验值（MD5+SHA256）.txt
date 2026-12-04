@@ -1,0 +1,16 @@
+文件校验值（MD5 + SHA256）—— v7.6.1（亮度修复版）
+
+1. PLF110 刷新率六档-v7.6.1（亮度修复·含三内核 ko）.zip
+   176277 字节
+   MD5    2697a31b296e6cbf910188e3d400f981
+   SHA256 cdaa7765c690f782915ce23253f9cc2ef6aae336e512a4def0b3734607019e98
+
+2. PLF110-设置页刷新率扩展-v2.0.apk
+   20943 字节
+   MD5    f4cc0a031010b5ca278004f8e548dec0
+   SHA256 92e052eff51df31cb0449fe2334025e3260225d6147905d0a7764b93cac0f6b3
+
+3. PLF110_144-源码与构建工具-v7.6.1.zip
+   440537 字节
+   MD5    dcd021977cf26d75fa431f527fe5d545
+   SHA256 caab21c725fbba8f28fb827149a0ae736a6003bde46f046a83d7af6bde8cae06

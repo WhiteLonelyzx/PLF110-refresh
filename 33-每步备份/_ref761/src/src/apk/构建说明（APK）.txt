@@ -1,0 +1,23 @@
+【PLF110 设置页刷新率扩展（APK）构建说明】
+
+工程目录：D:\PLF110-144Hz资料汇总\10-工作目录归档\pt（原 C 盘工作目录，含设置APK分析与LSPosed模块工程）\rrmod
+
+一键构建：
+    powershell -ExecutionPolicy Bypass -File build_lsposed.ps1
+产物：rrmod\plf110-rate.apk（同目录 key.jks，口令 plf110，v3 签名）
+
+工具链（已随工程带上，共约 37 MB，不再依赖 .trae-cn 临时目录）：
+    rrmod\sdk\build-tools\34.0.0\{aapt2.exe, zipalign.exe, apksigner.bat, lib\d8.jar, lib\...}
+    rrmod\sdk\platforms\android-34\android.jar
+JDK：脚本用 %JAVA_HOME%\bin，没有就用 C:\Program Files\Microsoft\jdk-25.0.3.9-hotspot\bin（javac 必须 -source/-target 8）
+
+流程：javac(source 8) → d8(lib/d8.jar, --min-api 29) → aapt2 link → 塞 classes.dex + assets/xposed_init
+      → zipalign -p 4 → apksigner（v3 签名，与旧版同 key，可覆盖安装）
+
+两个坑（都踩过）：
+1. **d8 8.2.2 解析不了"方法内匿名类"** —— 会报 java.lang.NullPointerException: String.length() ... null。
+   代码里的监听器/倒计时一律写成具名静态内部类（见 Hook.java 的 ConfirmClick / RevertClick / Tick / RecheckRun）。
+2. 对话框主题：有些 ROM 的 Settings 主题下直接 new AlertDialog.Builder(ctx) 拿不到主题、弹不出来；
+   Hook.java 里改成按名字反射一个标准对话框主题（Theme_DeviceDefault_Dialog_Alert 等），失败再退回默认。
+
+改完 APK 后要不要重启：强停一次 com.android.settings 即可（LSPosed 会在下次启动时重新注入）。

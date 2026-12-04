@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.plf110.refresh"
+    android:versionCode="8"
+    android:versionName="2.0">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+    <application android:label="PLF110 刷新率扩展" android:hasCode="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="在 设置&gt;显示与亮度&gt;屏幕刷新率 里补上 90/120/150/165 四档，并把厂商三行统一命名（智能切换/60/144）；150/165 点完有【确认保留】【立即回退】 · 作者：Lonix（酷安）" />
+        <meta-data android:name="xposedminversion" android:value="82" />
+    </application>
+</manifest>
