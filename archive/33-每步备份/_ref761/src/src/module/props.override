@@ -1,0 +1,8 @@
+# 厂商属性覆盖表（7.4.6）——每行写： 属性名 值
+# 开机 post-fs-data 阶段用 KernelSU 自带的 resetprop 执行，可以改只读(ro.)属性。
+# 默认全部注释掉，也就是什么都不覆盖。
+# 相关属性（供参考）：
+#   sys.oplus.display.refreshrate_thread             厂商动态切换总开关（旧版固件名）
+#   sys.oplus.display.refreshrate.thread             厂商动态切换总开关（新版固件名）
+#   sys.oplus.display.refreshrate.support_144hz_for_special_package   解锁 144 物理范围
+#   ro.vendor.oplus.display.forbid.refreshChange     禁止刷新率变更（为 1 时值得试着掰成 0）

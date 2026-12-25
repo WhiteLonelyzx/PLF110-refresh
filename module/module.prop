@@ -1,0 +1,6 @@
+id=plf110_refresh
+name=PLF110 144Hz 刷新率模块 BETA
+version=8.2.1-beta
+versionCode=821
+author=Lonix（酷安）
+description=【BETA 8.2.1-beta】① WebUI 更新：60/90/120/144/145 档（移除 150/165）；145 仅验证内核白名单（3 分钟试用 + 确认保留）；设备/系统/内核 ko 精确匹配/verified 环境校验，不匹配自动锁定只读；显示 aod_vfp_fix/vfp144/链路/145 能力等状态。② 8.2.0-beta：6.1.157-ga05 ko v8.2.2（aod_vfp_fix/ofp_fix/enum_spoof/aoddiag），开机自动 aod_vfp_fix=1；APK 2.12-beta 系统框架两刀（getKeyguardRefreshRateId→4、allowFodHighRate→false）。③ 8.1.0：8 份 ko 覆盖 11 个 ColorOS 版本；ofp_aod 默认关。一加 Ace 5 竞速版（PLF110/PLK110）：144Hz 及以下稳定；145Hz 仅 6.1.157-ga05 开放；150/160/165 已移除。

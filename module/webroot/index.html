@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PLF110 刷新率</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 20px 16px 32px;
+    background: #0f1115; color: #e8eaed;
+    font: 16px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  h1 { font-size: 20px; margin: 4px 0 2px; font-weight: 600; }
+  .sub { color: #9aa0a6; font-size: 13px; margin-bottom: 14px; }
+  .guard {
+    margin: 0 0 14px; padding: 12px 14px; border-radius: 12px;
+    background: #3a1418; border: 1px solid #7a2630; color: #ffd7db; font-size: 13px;
+  }
+  .guard b { color: #ff9aa5; }
+  .guard ul { margin: 6px 0 0 18px; padding: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    appearance: none; border: 1px solid #2a2f3a; border-radius: 14px;
+    background: #1a1e26; color: #e8eaed; padding: 16px 10px;
+    font-size: 17px; font-weight: 600; width: 100%;
+  }
+  button.wide { grid-column: 1 / -1; }
+  button:active { background: #232936; transform: scale(0.985); }
+  button.hi { border-color: #3b6ea5; background: #16283c; }
+  button.keep { border-color: #2f7a4f; background: #123020; }
+  button:disabled { opacity: 0.38; }
+  button:disabled:active { background: inherit; transform: none; }
+  .hz { display: block; font-size: 12px; font-weight: 400; color: #9aa0a6; margin-top: 4px; }
+  .card { margin-top: 18px; padding: 14px; border-radius: 14px; background: #141821; border: 1px solid #222834; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
+  .row span:first-child { color: #9aa0a6; flex: 0 0 auto; }
+  .row span:last-child { text-align: right; word-break: break-all; }
+  .ok { color: #8fd18f; }
+  .bad { color: #ff8f9a; }
+  #msg { margin-top: 14px; font-size: 13px; color: #8ab4f8; white-space: pre-wrap; word-break: break-all; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<h1>屏幕刷新率</h1>
+<div class="sub">PLF110 · 144 / 145 Hz 模块控制台（仅已验证系统与内核可用）</div>
+
+<div id="guard" class="guard" style="display:none"></div>
+
+<div class="grid" id="btns">
+  <button class="wide" data-idx="0" disabled>智能切换<span class="hz">跟随系统策略</span></button>
+  <button data-idx="2" disabled>60 Hz<span class="hz">省电</span></button>
+  <button data-idx="1" disabled>90 Hz<span class="hz">均衡</span></button>
+  <button data-idx="3" disabled>120 Hz<span class="hz">原生最高</span></button>
+  <button class="hi" data-idx="4" disabled>144 Hz<span class="hz">稳定高频</span></button>
+  <button class="hi" data-high="145" id="btn145" disabled style="display:none">145 Hz<span class="hz">面板超频 · 仅验证内核开放 · 3 分钟试用</span></button>
+  <button class="wide keep" id="btnKeep145" style="display:none">确认保留 145 Hz<span class="hz">画面正常时点这里，取消 3 分钟自动回退</span></button>
+</div>
+
+<div class="card">
+  <div class="row"><span>设备 / 系统</span><span id="v-dev">-</span></div>
+  <div class="row"><span>内核版本</span><span id="v-kernel">-</span></div>
+  <div class="row"><span>ko 匹配</span><span id="v-ko">-</span></div>
+  <div class="row"><span>内核模块</span><span id="v-ver">-</span></div>
+  <div class="row"><span>系统设置值</span><span id="v-set">-</span></div>
+  <div class="row"><span>面板实际</span><span id="v-fps">-</span></div>
+  <div class="row"><span>链路</span><span id="v-link">-</span></div>
+  <div class="row"><span>145 能力</span><span id="v-cap">-</span></div>
+  <div class="row"><span>高频档状态</span><span id="v-high">-</span></div>
+  <div class="row"><span>aod_vfp_fix</span><span id="v-aod">-</span></div>
+</div>
+
+<div id="msg"></div>
+
+<script>
+// 模块目录可能有多个名字（改名/重装后），逐个尝试，避免 WebUI 点了没反应
+const MODDIRS = [
+  "/data/adb/modules/plf110_refresh",
+  "/data/adb/modules_update/plf110_refresh",
+  "/data/adb/modules/plf110_144_unlock"
+];
+const P = "/sys/module/plf110_144_mode/parameters";
+const STATUS = P + "/status";
+const SYS_RE = /^V?1[5-7]\./;          // ColorOS 15 / 16 / 17（oplusrom 版本）
+const DISP_RE = /PLF110_1[5-7]\./i;    // 兜底：display.id 前缀
+const DEV_RE = /PLF110|PLK110/i;       // 机型：PLF110 / PLK110
+
+let busy = false;
+
+// KernelSU/SukiSU 的 ksu.exec(cmd, callback) 第二个参数必须是「全局函数名字符串」：
+// 原生侧会把回调拼成 javascript: ... <callback>(exitCode, "stdout", "stderr") 再执行，
+// 直接传 JS 函数对象会被转成字符串，回调永远不触发（页面就卡在"-"/灰色按钮）。
+let __plfCbSeq = 0;
+function exec(cmd) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => {
+      if (done) return;
+      done = true;
+      resolve(v == null ? "" : String(v));
+    };
+    try {
+      if (!window.ksu || typeof ksu.exec !== "function") { finish(""); return; }
+      const id = "__plfCb" + (++__plfCbSeq);
+      window[id] = function (code, out, err) { try { delete window[id]; } catch (e) {} finish(out); };
+      try {
+        const r = ksu.exec(cmd, id);
+        if (r && typeof r.then === "function") r.then(v => finish(v)).catch(() => finish(""));
+      } catch (e) {
+        finish("");
+      }
+      // 兜底：万一回调没回来，不把界面卡死
+      setTimeout(() => finish(""), 15000);
+    } catch (e) { finish(""); }
+  });
+}
+
+function toast(m) { try { if (window.ksu && ksu.toast) ksu.toast(m); } catch (e) {} }
+function msg(t) { document.getElementById("msg").textContent = t; }
+function pick(re, s) { const m = re.exec(s || ""); return m ? m[1] : "-"; }
+function $(id) { return document.getElementById(id); }
+
+function probeCmd() {
+  const dirs = MODDIRS.join(" ");
+  return (
+    "K=$(uname -r); " +
+    "SYS=$(getprop ro.build.version.oplusrom); " +
+    "DISP=$(getprop ro.build.display.id); " +
+    "MODEL=$(getprop ro.product.model); " +
+    "PNAME=$(getprop ro.product.name); " +
+    "SET=$(settings get secure oplus_customize_screen_refresh_rate 2>/dev/null); " +
+    "CAP=$(settings get secure plf110_caps_145 2>/dev/null); " +
+    "HR=$(settings get secure plf110_high_rate 2>/dev/null); " +
+    "TRIAL=$(settings get secure plf110_high_trial_until 2>/dev/null); " +
+    "NOW=$(date +%s); " +
+    "ST=$(cat " + STATUS + " 2>/dev/null); " +
+    "AOD=$(cat " + P + "/aod_vfp_fix 2>/dev/null); " +
+    "VFP=$(cat " + P + "/vfp144 2>/dev/null); " +
+    "KO=0; for d in " + dirs + "; do [ -f \"$d/ko/$K/PLF110_144_Mode.ko\" ] && KO=1; done; " +
+    "echo \"K=$K\"; echo \"SYS=$SYS\"; echo \"DISP=$DISP\"; echo \"MODEL=$MODEL\"; echo \"PNAME=$PNAME\"; " +
+    "echo \"SET=$SET\"; echo \"CAP=$CAP\"; echo \"HR=$HR\"; echo \"TRIAL=$TRIAL\"; echo \"NOW=$NOW\"; " +
+    "echo \"ST=$ST\"; echo \"AOD=$AOD\"; echo \"VFP=$VFP\"; echo \"KO=$KO\""
+  );
+}
+
+function parseKV(out) {
+  const kv = {};
+  for (const ln of String(out || "").split(/\r?\n/)) {
+    const i = ln.indexOf("=");
+    if (i > 0) kv[ln.slice(0, i)] = ln.slice(i + 1).trim();
+  }
+  return kv;
+}
+
+function setButtons(enabled) {
+  document.querySelectorAll("#btns button[data-idx], #btn145").forEach(b => {
+    if (b.id === "btn145") b.disabled = !enabled || b.dataset.allowed !== "1";
+    else b.disabled = !enabled;
+  });
+}
+
+function evalGuard(kv) {
+  const reasons = [];
+  if (!kv || !kv.K) reasons.push("WebUI 无法执行命令（ksu.exec 没有返回内容）");
+  const dev = (kv.MODEL || "") + " " + (kv.PNAME || "");
+  if (!DEV_RE.test(dev)) reasons.push("设备不是 PLF110 / PLK110（" + (dev.trim() || "未知") + "）");
+  const sysOk = SYS_RE.test(kv.SYS || "") || DISP_RE.test(kv.DISP || "");
+  if (!sysOk) reasons.push("系统不在支持范围（需 ColorOS 15 / 16 / 17；当前 " + ((kv.SYS || "") + " " + (kv.DISP || "")).trim() + "）");
+  const koOk = kv.KO === "1";
+  if (!koOk) reasons.push("内核 " + (kv.K || "未知") + " 没有精确匹配的 ko（未验证内核）");
+  const stOk = !!(kv.ST && kv.ST.length > 0);
+  if (!stOk) reasons.push("内核模块 plf110_144_mode 未加载");
+  const verified = stOk ? pick(/verified=(\d+)/, kv.ST) : "-";
+  if (stOk && verified !== "1") reasons.push("面板结构校验 verified=" + verified + "（模块只读保护）");
+  return { ok: reasons.length === 0, reasons: reasons, verified: verified, koOk: koOk, stOk: stOk };
+}
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  try {
+    const kv = parseKV(await exec(probeCmd()));
+    const g = evalGuard(kv);
+
+    const names = { "0": "智能切换", "1": "90 Hz", "2": "60 Hz", "3": "120 Hz", "4": "144 Hz" };
+    const clean = (v) => { v = String(v == null ? "" : v).trim(); return (v === "null" || v === "undefined") ? "" : v; };
+    const setVal = clean(kv.SET);
+    const st = kv.ST || "";
+    const stOk = g.stOk;
+    const hr = clean(kv.HR);
+    const trial = parseInt(kv.TRIAL || "0", 10) || 0;
+    const now = parseInt(kv.NOW || "0", 10) || 0;
+    const caps = clean(kv.CAP) === "1";
+
+    $("v-dev").textContent = ((kv.MODEL || "-") + " / " + (kv.SYS || "-") + " · " + (kv.DISP || "-"));
+    $("v-kernel").textContent = kv.K || "-";
+    $("v-ko").textContent = g.koOk ? "已精确匹配" : "未匹配（已锁定）";
+    $("v-ko").className = g.koOk ? "ok" : "bad";
+    $("v-ver").textContent = stOk
+      ? "运行中 · verified=" + pick(/verified=(\d+)/, st) + " · hopping=" + pick(/hopping=(-?\d+)/, st)
+      : "未加载";
+    $("v-ver").className = (stOk && g.verified === "1") ? "ok" : "bad";
+    $("v-set").textContent = names[setVal] || setVal || "-";
+    $("v-fps").textContent = stOk ? pick(/active_fps=(-?\d+)/, st) + " fps" : "-";
+    $("v-link").textContent = stOk ? pick(/(?:^|[^a-z_])link=(\d+)/, st) + (pick(/data_rate=(\d+)/, st) !== "-" ? "（data_rate=" + pick(/data_rate=(\d+)/, st) + "）" : "") : "-";
+    $("v-cap").textContent = caps ? "已开放（当前内核在白名单）" : "未开放（非验证内核）";
+    $("v-cap").className = caps ? "ok" : "bad";
+    $("v-aod").textContent = ((kv.AOD || "-") === "Y" ? "Y（已开启）" : (kv.AOD || "-")) + " · vfp144=" + (kv.VFP || "-");
+
+    let highTxt = "144 Hz（安全档）";
+    if (hr === "145") {
+      if (trial > now) highTxt = "145 Hz 试用中（剩 " + (trial - now) + " 秒）";
+      else highTxt = "145 Hz（已保留）";
+    }
+    $("v-high").textContent = highTxt;
+
+    const guard = $("guard");
+    if (!g.ok) {
+      guard.style.display = "";
+      guard.innerHTML = "<b>已锁定：当前环境不在模块验证范围，已禁用所有切换按钮。</b><ul>" +
+        g.reasons.map(r => "<li>" + r.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</li>").join("") +
+        "</ul>";
+      setButtons(false);
+      $("btn145").style.display = "none";
+      $("btnKeep145").style.display = "none";
+    } else {
+      guard.style.display = "none";
+      const btn145 = $("btn145");
+      btn145.dataset.allowed = caps ? "1" : "0";
+      btn145.style.display = caps ? "" : "none";
+      setButtons(true);
+      $("btnKeep145").style.display = (hr === "145" && trial > now) ? "" : "none";
+    }
+  } finally {
+    busy = false;
+  }
+}
+
+function setrateCmd(idx) {
+  let cmd = "";
+  for (const d of MODDIRS) {
+    cmd += "if [ -f " + d + "/setrate.sh ]; then sh " + d + "/highrate.sh 144 >/dev/null 2>&1; sh " + d + "/setrate.sh " + idx + "; exit $?; fi; ";
+  }
+  return cmd + "echo 没有找到 setrate.sh，模块目录可能被改名了";
+}
+
+document.querySelectorAll("button[data-idx]").forEach(b => {
+  b.addEventListener("click", async () => {
+    const idx = b.dataset.idx;
+    const label = b.textContent.split("\n")[0];
+    msg("切换中…");
+    const out = await exec(setrateCmd(idx));
+    msg(out && out.trim() ? out.trim() : "已执行，但没有回显 —— 请看上面的数值");
+    toast("刷新率 -> " + label);
+    setTimeout(refresh, 1200);
+  });
+});
+
+$("btn145").addEventListener("click", async () => {
+  msg("正在切到 145 Hz（面板超频，试用 3 分钟）…");
+  let cmd = "";
+  for (const d of MODDIRS) {
+    // 145 只在 144 档（极高）下生效：当前若是 60/90/120/智能，先切到 144 再开高频
+    cmd += "if [ -f " + d + "/highrate.sh ] && [ -f " + d + "/setrate.sh ]; then sh " + d + "/setrate.sh 4 >/dev/null 2>&1; sh " + d + "/highrate.sh 145; exit $?; fi; ";
+  }
+  cmd += "echo 没有找到 highrate.sh（模块目录被改名了？）";
+  const out = await exec(cmd);
+  msg((out && out.trim()) || "已切到 145 Hz（试用 3 分钟）");
+  toast("145 Hz 试用中：画面正常请点“确认保留 145 Hz”");
+  setTimeout(refresh, 2200);
+});
+
+$("btnKeep145").addEventListener("click", async () => {
+  let cmd = "";
+  for (const d of MODDIRS) {
+    cmd += "if [ -f " + d + "/highrate.sh ]; then sh " + d + "/highrate.sh 145 --keep; exit $?; fi; ";
+  }
+  cmd += "echo 没有找到 highrate.sh（模块目录被改名了？）";
+  const out = await exec(cmd);
+  msg((out && out.trim()) || "已确认保留 145 Hz");
+  toast("已确认保留 145 Hz");
+  setTimeout(refresh, 1200);
+});
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
