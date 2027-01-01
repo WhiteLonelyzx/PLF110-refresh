@@ -21,6 +21,17 @@
 2. 安装设置页扩展 APK，LSPosed 勾选并把作用域设为【设置】（v8.2.0-beta 及之后配套的 2.12-beta APK 还需勾选【系统框架】），重启或强停一次设置；
 3. 设置 → 显示与亮度 → 屏幕刷新率，选择 60 / 90 / 120 / 144 / 145。
 
+
+## 临时 root 版（独立分支）
+
+KernelSU **late-load（临时 root）** 场景的独立模块 `plf110_refresh_tr`（不覆盖主模块，只做 144，不含 145）。
+工作流与主模块一致（LSPosed APK 写意图 → `service_tr.sh` 切真实模式），差别只在执行时机：late-load 下 `post-fs-data.sh` 不执行，由 `late-load.sh` 推导面板偏移并 `insmod`，装完需点一次「软重启」。
+
+- 当前：**tr3-BETA（BETA · 未实机测试）**，版本 `8.2.1-tr3`
+- tr3 改动：`service_tr.sh` 删除全部 vendor HWC 重载与 145 逻辑；配置原子写入；确认框架有 144 档才写档位键
+- 下载：<https://lonixbox.xyz/mods/root/plf110/tr3-beta/> ｜ GitHub <https://github.com/WhiteLonelyzx/PLF110-refresh/releases/tag/tr3-beta> ｜ Gitea <https://git.lonixbox.xyz/lonix/PLF110-refresh/releases/tag/tr3-beta>
+- 审计报告与用法见 Release 附件（`04-audit-safety-report-tr3-BETA.md` / `00-README-release-notes-tr3-BETA.txt`）
+
 ## 关于 145 Hz
 
 - 145 Hz 属于面板超频，**只对已验证内核开放**（白名单写在 `module/service.sh` 的 `VERIFIED_145_KERNELS`）；
