@@ -1,5 +1,18 @@
 # 更新日志
 
+## tr3-BETA — 2027-01-02（临时root版 · BETA · 未实机测试）
+
+独立模块 `plf110_refresh_tr` / `8.2.1-tr3` / versionCode `821` / build.id `tr3-20270102`（不覆盖主模块 `plf110_refresh`）
+
+> ⚠️ BETA：未经过实机测试，仅静态代码审计 + `bash -n` 语法校验。只做 144Hz，不含 145。
+
+- **删除全部 vendor HWC 重载**（`service_tr.sh`）：只做 144 时没有 145 注入/摘除，内核与框架模式表恒为 5 条，不需要重启 HWC；有 KernelSU 时由 `ksud soft-reboot` 让 SurfaceFlinger 重新枚举，无 KernelSU 时由 `plf144` 兜底。
+- **删除全部 145 路径**：`plf110_caps_145` 恒 0、`plf110_high_rate=145` 回落 144、`hi_enable` 恒 0、145 试用与 `mode165` 超频代码移除，`mode165` 只允许 144。
+- 保留安全加固：`/data/system` 配置原子写入（临时文件+首尾标签校验+`mv`）、确认框架有 144 档才写档位键、`kill` 前校验 `/proc/PID/cmdline`。
+- 审计：无 `dd` / `/dev/block` / `mount -o remount` / `fastboot` / `reboot`；`service_tr.sh` 无 `ctl.restart`；包内无 `system/` 等目录；系统份配置只读；ko 二进制不含块设备字符串。
+- 下载：<https://lonixbox.xyz/mods/root/plf110/tr3-beta/> ｜ <https://github.com/WhiteLonelyzx/PLF110-refresh/releases/tag/tr3-beta> ｜ <https://git.lonixbox.xyz/lonix/PLF110-refresh/releases/tag/tr3-beta>
+
+
 ## v8.2.1-beta — 2026-12-26（BETA 测试版 · WebUI 更新）
 
 模块 `8.2.1-beta` / versionCode `821` / build.id `821-20261226-webui2`　设置页 APK `2.12-beta` / `20`（未变）
